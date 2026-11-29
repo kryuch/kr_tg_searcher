@@ -2,6 +2,7 @@ package ru.kryuch.krtg.searcher.dto.vacancy;
 
 import lombok.Getter;
 import lombok.Setter;
+import lombok.ToString;
 import ru.kryuch.krtg.searcher.type.vacancy.WorkFormat;
 
 import java.math.BigDecimal;
@@ -11,6 +12,7 @@ import java.util.List;
 
 @Getter
 @Setter
+@ToString
 public class VacancyListItemDto {
 
     private Long id;

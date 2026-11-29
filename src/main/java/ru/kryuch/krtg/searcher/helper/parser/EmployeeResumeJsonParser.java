@@ -1,4 +1,4 @@
-package ru.kryuch.krtg.searcher.service.employee;
+package ru.kryuch.krtg.searcher.helper.parser;
 
 
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -9,8 +9,16 @@ import ru.kryuch.krtg.searcher.dto.resume.ResumeDto;
 
 @Component
 @RequiredArgsConstructor
-public class EmployeeResumeJsonParser {
+public class EmployeeResumeJsonParser{
     private final ObjectMapper objectMapper;
+
+    public String toJson(ResumeDto resume) {
+        try {
+            return objectMapper.writeValueAsString(resume);
+        } catch (JsonProcessingException e) {
+            throw new IllegalStateException("Не удалось сериализовать резюме", e);
+        }
+    }
 
     public ResumeDto parse(String json) {
         if (json == null || json.isBlank()) {

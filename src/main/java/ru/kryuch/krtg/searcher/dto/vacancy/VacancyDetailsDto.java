@@ -2,11 +2,13 @@ package ru.kryuch.krtg.searcher.dto.vacancy;
 
 import lombok.Getter;
 import lombok.Setter;
+import lombok.ToString;
 
 import java.time.LocalDate;
 
 @Getter
 @Setter
+@ToString(callSuper = true)
 public class VacancyDetailsDto extends VacancyListItemDto {
 
     private String location;
