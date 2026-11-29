@@ -48,8 +48,14 @@ public enum SettingCode {
     // HH (HeadHunter)
     DEEPSEEK_ENABLE("deepseek_enable"),
     DEEPSEEK_PAUSE("deepseek_pause"),
-   // HH_LOG("hh_log"),
-  //  HH_LETTER("hh_letter"),
+    // HH_LOG("hh_log"),
+    //  HH_LETTER("hh_letter"),
+
+
+    // Vacancy status retry
+    VACANCY_STATUS_CHECKING_PERIOD("vacancy.status.checking_period"),
+    VACANCY_STATUS_NOTUPDATING_TIME("vacancy.status.notupdating_time"),
+    VACANCY_STATUS_RETRY_COUNT("vacancy.status.retry_count"),
 
     // Gmail
     GMAIL_EMAIL("gmail_email"),

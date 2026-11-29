@@ -9,8 +9,6 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
-import org.springframework.jdbc.core.ConnectionCallback;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import ru.kryuch.krtg.searcher.dto.MessagesHistory;
 import ru.kryuch.krtg.searcher.dto.VacanciesContainer;
@@ -22,6 +20,7 @@ import ru.kryuch.krtg.searcher.dto.vacancy.VacancySkillstaffEnrichRequestDto;
 import ru.kryuch.krtg.searcher.dto.vacancy.VacancySkillstaffRequestDto;
 import ru.kryuch.krtg.searcher.dto.vacancy.VacancySkillstaffRequestForEnrichmentResponse;
 import ru.kryuch.krtg.searcher.entity.VacancyEntity;
+import ru.kryuch.krtg.searcher.entity.vacancy.VacancyHistoryEntity;
 import ru.kryuch.krtg.searcher.event.ReadyVacancyEvent;
 import ru.kryuch.krtg.searcher.helper.ChatAccessHelper;
 import ru.kryuch.krtg.searcher.helper.MessagesHelper;
@@ -29,6 +28,7 @@ import ru.kryuch.krtg.searcher.mapper.vacancy.VacancySkillstafRequestMapper;
 import ru.kryuch.krtg.searcher.mapper.vacancy.VacancyViewMapper;
 import ru.kryuch.krtg.searcher.repository.IgnoreRepository;
 import ru.kryuch.krtg.searcher.repository.VacancyRepository;
+import ru.kryuch.krtg.searcher.repository.vacancy.VacancyHistoryRepository;
 import ru.kryuch.krtg.searcher.repository.vacancy.VacancySourceRepository;
 import ru.kryuch.krtg.searcher.specification.VacancySpecifications;
 import ru.kryuch.krtg.searcher.type.vacancy.VacancySource;
@@ -36,13 +36,9 @@ import ru.kryuch.krtg.searcher.type.vacancy.VacancyStatus;
 import ru.kryuch.krtg.searcher.type.vacancy.VacancyTgOwnerStatus;
 import ru.kryuch.krtg.searcher.util.UserUtil;
 
-import java.nio.charset.StandardCharsets;
-import java.sql.DatabaseMetaData;
+import java.time.LocalDateTime;
 import java.util.HashSet;
-import java.util.HexFormat;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
@@ -56,9 +52,11 @@ public class VacancyService {
     private final IgnoreRepository ignoreRepository;
     private final ChatAccessHelper chatAccessHelper;
 
+
     private static final String VACANCY_TERM_SETTING = "text_in_vacancy";
 
     private final VacancyRepository vacancyRepository;
+    private final VacancyHistoryRepository vacancyHistoryRepository;
     private final VacancySourceRepository vacancySourceRepository;
     private final VacancySkillstafRequestMapper vacancySkillstafRequestMapper;
     private final VacancyViewMapper vacancyViewMapper;
@@ -147,6 +145,58 @@ public class VacancyService {
         eventPublisher.publishEvent(event);
         return true;
     }
+
+    @Transactional
+    public void retryStuckVacancies(int notUpdatingTime, int retryCount) {
+
+        if (notUpdatingTime <= 0 || retryCount < 0) {
+            throw new IllegalArgumentException(
+                    "Incorrect parameters for re‑enrichment"
+            );
+        }
+
+        if (retryCount == 0) {
+            return;
+        }
+
+        LocalDateTime threshold = LocalDateTime.now()
+                .minusMinutes(notUpdatingTime);
+
+        List<VacancyEntity> vacancies =
+                vacancyRepository.findAllByStatusAndUpdatedAtBefore(
+                        VacancyStatus.IN_ENRICHMENT,
+                        threshold
+                );
+
+        for (VacancyEntity vacancy : vacancies) {
+
+            long attempts =
+                    vacancyHistoryRepository.countByVacancyIdAndStatus(
+                            vacancy.getId(),
+                            VacancyStatus.NEW
+                    );
+
+            if (attempts >= retryCount) {
+                continue;
+            }
+
+            vacancy.setStatus(VacancyStatus.NEW);
+            vacancyRepository.save(vacancy);
+
+            VacancyHistoryEntity history = new VacancyHistoryEntity();
+            history.setVacancy(vacancy);
+            history.setStatus(VacancyStatus.NEW);
+
+            vacancyHistoryRepository.save(history);
+
+            log.info("VacancyService::retryStuckVacancies " +
+                            "(vacancyId = {}, attempt = {})",
+                    vacancy.getId(),
+                    attempts + 1
+            );
+        }
+    }
+
 
     @Transactional
     public boolean exists(String externalId) {
