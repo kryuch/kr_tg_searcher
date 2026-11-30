@@ -8,8 +8,8 @@ public class EmployeeResumeEducationDto {
     private Integer startYear;
     private Integer endYear;
 
-    private String universityId;
-    private String educationTypeId;
-    private String degreeId;
-    private String specialityId;
+    private String university;
+    private String educationType;
+    private String degree;
+    private String speciality;
 }
