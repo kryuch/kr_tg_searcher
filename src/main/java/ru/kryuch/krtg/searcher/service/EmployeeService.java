@@ -63,6 +63,10 @@ public class EmployeeService extends AbstractService<Long, EmployeeEntity, Emplo
         return null;//mapper.fromEntity(repository.save(employeeHelper.dtoToEntity(dto)));
     }
 
+    public EmployeeResumeDto getResume(long id) {
+        return null;
+    }
+
     public List<EducationTypeDto> getEducationTypes() {
         return employeeEducationService.getTypes();
     }
