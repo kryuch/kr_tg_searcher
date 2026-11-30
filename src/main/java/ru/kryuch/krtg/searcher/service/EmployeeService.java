@@ -16,6 +16,7 @@ import ru.kryuch.krtg.searcher.dto.education.EducationDegreeDto;
 import ru.kryuch.krtg.searcher.dto.education.EducationSpecialtyDto;
 import ru.kryuch.krtg.searcher.dto.education.EducationTypeDto;
 import ru.kryuch.krtg.searcher.dto.education.EducationUniversityDto;
+import ru.kryuch.krtg.searcher.dto.employee.EmployeeResumeDto;
 import ru.kryuch.krtg.searcher.dto.location.LocationLanguageDto;
 import ru.kryuch.krtg.searcher.dto.location.LocationStateDto;
 import ru.kryuch.krtg.searcher.entity.EmployeeEntity;
@@ -55,6 +56,11 @@ public class EmployeeService extends AbstractService<Long, EmployeeEntity, Emplo
     @Transactional
     public EmployeeDto save(EmployeeDto dto) {
         return mapper.fromEntity(repository.save(employeeHelper.dtoToEntity(dto)));
+    }
+
+    @Transactional
+    public EmployeeDto save(EmployeeResumeDto dto) {
+        return null;//mapper.fromEntity(repository.save(employeeHelper.dtoToEntity(dto)));
     }
 
     public List<EducationTypeDto> getEducationTypes() {
