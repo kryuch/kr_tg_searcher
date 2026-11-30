@@ -12,6 +12,7 @@ import ru.kryuch.krtg.searcher.dto.employee.EmployeeLanguageDto;
 import ru.kryuch.krtg.searcher.entity.EmployeeEntity;
 import ru.kryuch.krtg.searcher.entity.employee.EmployeeContactEntity;
 import ru.kryuch.krtg.searcher.entity.employee.EmployeeLanguageEntity;
+import ru.kryuch.krtg.searcher.mapper.employee.EmployeeEducationMapper;
 import ru.kryuch.krtg.searcher.mapper.employee.EmployeeProfileMapper;
 import ru.kryuch.krtg.searcher.type.ContactType;
 
@@ -21,7 +22,7 @@ import java.util.List;
 @Mapper(
     componentModel = "spring",
     unmappedTargetPolicy = ReportingPolicy.IGNORE,
-    uses = {EmployeeProfileMapper.class}
+    uses = {EmployeeEducationMapper.class, EmployeeProfileMapper.class}
 )
 public abstract class EmployeeMapper implements TMapper<EmployeeEntity, EmployeeDto> {
 

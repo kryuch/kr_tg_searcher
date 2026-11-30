@@ -18,6 +18,7 @@ import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
 import ru.kryuch.krtg.searcher.entity.employee.EmployeeContactEntity;
+import ru.kryuch.krtg.searcher.entity.employee.EmployeeEducationEntity;
 import ru.kryuch.krtg.searcher.entity.employee.EmployeeLanguageEntity;
 import ru.kryuch.krtg.searcher.entity.employee.EmployeeProfileEntity;
 import ru.kryuch.krtg.searcher.entity.location.LocationCityEntity;
@@ -62,6 +63,13 @@ public class EmployeeEntity extends TimestampedEntity {
         orphanRemoval = true
     )
     private Set<EmployeeProfileEntity> profiles;
+
+    @OneToMany(
+        mappedBy = "employee",
+        cascade = CascadeType.ALL,
+        orphanRemoval = true
+    )
+    private Set<EmployeeEducationEntity> educations;
 
     @OneToMany(
         mappedBy = "employee",

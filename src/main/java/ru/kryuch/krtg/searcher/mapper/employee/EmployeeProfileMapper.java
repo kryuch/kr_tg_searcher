@@ -1,17 +1,21 @@
 package ru.kryuch.krtg.searcher.mapper.employee;
 
+import org.mapstruct.AfterMapping;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
 import org.mapstruct.Named;
 import org.mapstruct.ReportingPolicy;
 import org.springframework.beans.factory.annotation.Autowired;
+import ru.kryuch.krtg.searcher.dto.employee.EmployeeEducationDto;
 import ru.kryuch.krtg.searcher.dto.employee.EmployeeProfileDto;
 import ru.kryuch.krtg.searcher.entity.development.DevelopmentGradeEntity;
 import ru.kryuch.krtg.searcher.entity.development.DevelopmentSkillEntity;
+import ru.kryuch.krtg.searcher.entity.employee.EmployeeEducationEntity;
 import ru.kryuch.krtg.searcher.entity.employee.EmployeeProfileEntity;
 import ru.kryuch.krtg.searcher.mapper.TMapper;
 import ru.kryuch.krtg.searcher.repository.development.DevelopmentGradeRepository;
+import ru.kryuch.krtg.searcher.repository.development.DevelopmentSpecializationRepository;
 
 import java.util.Collection;
 import java.util.Set;
@@ -26,10 +30,13 @@ public abstract class EmployeeProfileMapper extends EmployeeBaseElementMapper im
 
     @Autowired
     protected DevelopmentGradeRepository developmentGradeRepository;
+    @Autowired
+    protected DevelopmentSpecializationRepository developmentSpecializationRepository;
 
     @Override
     @Mapping(target = "skillIds", expression = "java(skillIds(entity.getSkills()))")
     @Mapping(target = "gradeIds", source = "grades", qualifiedByName = "gradeIds")
+    @Mapping(target = "developmentSpecializationId", source = "developmentSpecialization.id")
     public abstract EmployeeProfileDto fromEntity(EmployeeProfileEntity entity);
 
     @Override
@@ -57,5 +64,12 @@ public abstract class EmployeeProfileMapper extends EmployeeBaseElementMapper im
 
     protected Set <DevelopmentGradeEntity> getGrades(EmployeeProfileDto dto) {
         return developmentGradeRepository.findAllById(dto.getGradeIds()).stream().collect(Collectors.toSet());
+    }
+
+    @AfterMapping
+    protected void afterToEntity(@MappingTarget EmployeeProfileEntity entity, EmployeeProfileDto dto) {
+        entity.setDevelopmentSpecialization(
+            developmentSpecializationRepository.findById(dto.getDevelopmentSpecializationId()).orElseThrow()
+        );
     }
 }

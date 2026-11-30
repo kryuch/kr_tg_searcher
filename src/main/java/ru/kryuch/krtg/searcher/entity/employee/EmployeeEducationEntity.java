@@ -11,6 +11,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
+import ru.kryuch.krtg.searcher.entity.EmployeeEntity;
 import ru.kryuch.krtg.searcher.entity.education.EducationDegreeEntity;
 import ru.kryuch.krtg.searcher.entity.education.EducationSpecialtyEntity;
 import ru.kryuch.krtg.searcher.entity.education.EducationTypeEntity;
@@ -47,4 +48,8 @@ public class EmployeeEducationEntity {
 
     @Column(name = "end_year")
     private Integer endYear;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "employee_id", nullable = false)
+    private EmployeeEntity employee;
 }

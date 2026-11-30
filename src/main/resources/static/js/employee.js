@@ -359,6 +359,12 @@ jQuery(function ($) {
     var DEBUG_KEY = "employeeFormDebug";
     var $form = $("form.edit-form");
 
+    // страница редактирования: заполняем форму из сотрудника, черновик не трогаем
+    if (window.employeeData) {
+        restoreFromEmployee(window.employeeData);
+        return;
+    }
+
     // ?debug=1 включает режим, ?debug=clear стирает черновик, ?debug=0 выключает режим
     var debug = (function () {
         var m = /[?&]debug=(\w+)/.exec(location.search);
@@ -423,6 +429,46 @@ jQuery(function ($) {
         return;
     }
     restore(pairs);
+
+    // превращает объект в пары name/value, такие же, как отдаёт serializeArray()
+    function flatten(prefix, value, out) {
+        if (value === null || value === undefined) {
+            return;
+        }
+        if (Array.isArray(value)) {
+            if (value.length && typeof value[0] === "object") {
+                value.forEach(function (v, i) {
+                    flatten(prefix + "[" + i + "]", v, out);
+                });
+            } else {
+                value.forEach(function (v) {
+                    out.push({name: prefix, value: String(v)}); // Set<Long> -> повторяющиеся ключи
+                });
+            }
+        } else if (typeof value === "object") {
+            $.each(value, function (k, v) {
+                flatten(prefix ? prefix + "." + k : k, v, out);
+            });
+        } else {
+            out.push({name: prefix, value: String(value)});
+        }
+    }
+
+    function restoreFromEmployee(data) {
+        // контакты: в форме по одному полю на тип, ищем по скрытому полю type
+        $.each(data.contacts || [], function (_, c) {
+            $form.find('input[type=hidden][name^="contacts["]').filter(function () {
+                return this.value === c.type;
+            }).siblings("input[type=text]").val(c.value);
+        });
+
+        // профили (с проектами), языки, образование
+        var pairs = [];
+        flatten("profiles", data.profiles, pairs);
+        flatten("languages", data.languages, pairs);
+        flatten("educations", data.educations, pairs);
+        restore(pairs);
+    }
 
     function restore(pairs) {
         // сколько профилей, проектов, языков и образований было в форме

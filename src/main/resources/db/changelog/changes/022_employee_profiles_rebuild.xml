@@ -325,4 +325,22 @@
             <sql splitStatements="false"><![CDATA[SELECT 1;]]></sql>
         </rollback>
     </changeSet>
+
+    <!-- 12. Удаление устаревших таблиц (если существуют) -->
+    <changeSet id="022-012-drop-legacy-employee-tables" author="Oleg V. Kryuchin">
+        <sql splitStatements="false"><![CDATA[
+            DROP TABLE IF EXISTS krrg_employee_profile_university CASCADE;
+            DROP TABLE IF EXISTS krrg_employee_profile_specialty CASCADE;
+            DROP TABLE IF EXISTS krrg_employee_profile_organization CASCADE;
+            DROP TABLE IF EXISTS krrg_employee_profile_educationtype CASCADE;
+            DROP TABLE IF EXISTS krrg_employee_university CASCADE;
+            DROP TABLE IF EXISTS krrg_employee_specialty CASCADE;
+            DROP TABLE IF EXISTS krrg_employee_organization CASCADE;
+            DROP TABLE IF EXISTS krrg_employee_grade CASCADE;
+            DROP TABLE IF EXISTS krrg_employee_skill CASCADE;
+            ]]></sql>
+        <rollback>
+            <sql splitStatements="false"><![CDATA[SELECT 1;]]></sql>
+        </rollback>
+    </changeSet>
 </databaseChangeLog>

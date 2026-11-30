@@ -1,5 +1,7 @@
 package ru.kryuch.krtg.searcher.controller;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -10,12 +12,9 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import ru.kryuch.krtg.searcher.controller.base.TBaseController;
 import ru.kryuch.krtg.searcher.dto.EmployeeDto;
-import ru.kryuch.krtg.searcher.dto.OptionDto;
 import ru.kryuch.krtg.searcher.dto.employee.EmployeeProfileDto;
 import ru.kryuch.krtg.searcher.dto.location.LocationStateDto;
 import ru.kryuch.krtg.searcher.service.EmployeeService;
@@ -27,8 +26,11 @@ import java.util.List;
 @RequestMapping("/employees")
 public class EmployeeController extends TBaseController<EmployeeService> {
 
-    public EmployeeController(final EmployeeService service) {
+    private final ObjectMapper objectMapper;
+
+    public EmployeeController(final EmployeeService service, final ObjectMapper objectMapper) {
         super(service, "employee");
+        this.objectMapper = objectMapper;
     }
 
     private static final String DEFAULT_COUNTRY_CODE = "RU";
@@ -53,7 +55,13 @@ public class EmployeeController extends TBaseController<EmployeeService> {
 
     @GetMapping("/{employeeId}")
     public String edit(@PathVariable("employeeId") Long employeeId, Model model) {
-        model.addAttribute("employee", service.get(employeeId));
+        EmployeeDto employee = service.get(employeeId);
+        model.addAttribute("employee", employee);
+        try {
+            model.addAttribute("employeeJson", objectMapper.writeValueAsString(employee));
+        } catch (JsonProcessingException e) {
+            throw new IllegalStateException("Не удалось сериализовать сотрудника", e);
+        }
         setValuesToForm(model);
         return renderer(templateName + "/edit", model);
     }

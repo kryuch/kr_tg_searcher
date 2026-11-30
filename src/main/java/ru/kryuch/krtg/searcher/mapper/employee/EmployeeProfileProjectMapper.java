@@ -1,5 +1,6 @@
 package ru.kryuch.krtg.searcher.mapper.employee;
 
+import org.mapstruct.AfterMapping;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
@@ -7,11 +8,14 @@ import org.mapstruct.Named;
 import org.mapstruct.ReportingPolicy;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.util.CollectionUtils;
+import ru.kryuch.krtg.searcher.dto.employee.EmployeeProfileDto;
 import ru.kryuch.krtg.searcher.dto.employee.profile.EmployeeProfileProjectDto;
 import ru.kryuch.krtg.searcher.entity.OrganisationEntity;
+import ru.kryuch.krtg.searcher.entity.employee.EmployeeProfileEntity;
 import ru.kryuch.krtg.searcher.entity.employee.EmployeeProfileProjectEntity;
 import ru.kryuch.krtg.searcher.mapper.TMapper;
 import ru.kryuch.krtg.searcher.repository.OrganisationRepository;
+import ru.kryuch.krtg.searcher.repository.development.DevelopmentRoleRepository;
 
 import java.util.Collection;
 import java.util.Set;
@@ -25,6 +29,8 @@ public abstract class EmployeeProfileProjectMapper extends EmployeeBaseElementMa
 
     @Autowired
     protected OrganisationRepository organisationRepository;
+    @Autowired
+    protected DevelopmentRoleRepository developmentRoleRepository;
 
     @Mapping(target = "skillIds", expression = "java(skillIds(entity.getSkills()))")
     @Mapping(target = "organisationId", source = "organisation.id")
@@ -43,6 +49,13 @@ public abstract class EmployeeProfileProjectMapper extends EmployeeBaseElementMa
     @Mapping(target = "role", ignore = true)
     public abstract EmployeeProfileProjectEntity mergeToEntity(
         EmployeeProfileProjectDto dto, @MappingTarget EmployeeProfileProjectEntity entity);
+
+    @AfterMapping
+    protected void afterToEntity(@MappingTarget EmployeeProfileProjectEntity entity, EmployeeProfileProjectDto dto) {
+        entity.setRole(
+            developmentRoleRepository.findById(dto.getRoleId()).orElseThrow()
+        );
+    }
 
     @Named("organisationIds")
     protected Set<Long> organisationIds(Collection<OrganisationEntity> organisations) {

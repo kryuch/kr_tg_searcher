@@ -1,192 +1,15 @@
 <div class="icontent">
+    <script th:inline="javascript" th:if="${employeeJson != null}">
+        window.employeeData = JSON.parse(/*[[${employeeJson}]]*/ "{}");
+    </script>
     <script th:src="@{/js/employee.js}"></script>
-    <style>
-        .employee-profiles { width: 100%; }
-        .form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px 24px; }
-        .form-grid label { display: block; margin-bottom: 4px; font-weight: bold; }
-        .form-grid input[type=text],
-        .form-grid input[type=date],
-        .form-grid select { width: 100%; box-sizing: border-box; }
-
-        .employee-general label {
-            display: block;
-            margin-top: 8px;
-            font-weight: bold;
-        }
-
-        .employee-general input[type=text],
-        .employee-general select {
-            width: 100%;
-            box-sizing: border-box;
-        }
-
-        .profile-head {
-            margin-bottom: 10px;
-        }
-
-        .profile-head label {
-            margin-right: 6px;
-        }
-
-        .profile-head input {
-            margin-right: 16px;
-        }
-
-        .profile-toolbar, .project-toolbar {
-            margin-bottom: 8px;
-        }
-
-        /* вертикальные вкладки проектов (jQuery UI) */
-        .ui-tabs-vertical {
-            width: 100%;
-        }
-
-        .ui-tabs-vertical .ui-tabs-nav {
-            padding: .2em .1em .2em .2em;
-            float: left;
-            width: 12em;
-        }
-
-        .ui-tabs-vertical .ui-tabs-nav li {
-            clear: left;
-            width: 100%;
-            border-bottom-width: 1px !important;
-            border-right-width: 0 !important;
-            margin: 0 -1px .2em 0;
-        }
-
-        .ui-tabs-vertical .ui-tabs-nav li a {
-            display: block;
-            width: 100%;
-            box-sizing: border-box;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-
-        .ui-tabs-vertical .ui-tabs-nav li.ui-tabs-active {
-            padding-bottom: 0;
-            padding-right: .1em;
-            border-right-width: 1px !important;
-        }
-
-        .ui-tabs-vertical .ui-tabs-panel {
-            float: left;
-            width: calc(100% - 14em);
-            box-sizing: border-box;
-            padding: 1em;
-        }
-
-        .project-panel label {
-            display: block;
-            margin-top: 8px;
-            font-weight: bold;
-        }
-
-        .project-panel input[type=text],
-        .project-panel input[type=date],
-        .project-panel textarea {
-            width: 100%;
-            box-sizing: border-box;
-        }
-
-        .grades-box {
-            display: inline-block;
-            vertical-align: top;
-            min-width: 220px;
-        }
-
-        .education-table {
-            width: 100%;
-        }
-
-        .education-table td {
-            padding: 4px 6px;
-            vertical-align: middle;
-        }
-
-        .education-table select,
-        .education-table input[type=number] {
-            width: 100%;
-            box-sizing: border-box;
-        }
-
-        .education-table .edu-label {
-            font-weight: bold;
-            white-space: nowrap;
-            width: 1%;
-        }
-
-        .education-table .edu-remove {
-            width: 1%;
-            text-align: center;
-        }
-
-        .education-table .education-item {
-            border-bottom: 2px solid #ccc;
-        }
-
-        .with-button {
-            display: flex;
-            gap: 6px;
-            align-items: center;
-        }
-
-        .with-button select {
-            flex: 1 1 auto;
-            min-width: 0;
-        }
-
-        .university-dialog {
-            min-width: 360px;
-        }
-
-        .university-dialog label {
-            display: block;
-            margin-top: 8px;
-            font-weight: bold;
-        }
-
-        .university-dialog input {
-            width: 100%;
-            box-sizing: border-box;
-        }
-
-        .university-dialog .dialog-buttons {
-            margin-top: 14px;
-            text-align: right;
-        }
-
-        .profile-head .with-button {
-            display: inline-flex;
-            vertical-align: middle;
-            margin-right: 16px;
-        }
-
-        .skills-box {
-            display: inline-block;
-            vertical-align: top;
-            min-width: 220px;
-        }
-
-        .project-panel .with-button {
-            display: flex;
-            align-items: flex-start;
-        }
-
-        .project-panel .skills-box {
-            flex: 1 1 auto;
-        }
-
-        .project-panel .with-button select { flex: 1 1 auto; min-width: 0; }
-    </style>
+    <link th:href="@{/css/employee.css}" rel="stylesheet"/>
 
     <form action="#" th:action="@{/employees/save}" th:object="${employee}" method="post"
           class="edit-form form-horizontal">
 
         <div class="employee-layout">
 
-            <!-- ПРАВАЯ ЧАСТЬ: профили во вкладках -->
             <div class="employee-profiles">
                 <div id="right-tabs">
                     <ul>
@@ -198,6 +21,7 @@
                     </ul>
 
                     <div id="tab-general" class="form-grid">
+                        <input type="text" th:field="*{id}"/>
                         <div>
                             <label>Фамилия</label>
                             <input type="text" th:field="*{lastName}"/>
@@ -225,19 +49,22 @@
                             <label>Гражданство</label>
                             <select th:field="*{citizenshipId}">
                                 <option value="">-- не выбрано --</option>
-                                <option th:each="c : ${citizenships}" th:value="${c.id}" th:text="${c.name}">Гражданство</option>
+                                <option th:each="c : ${citizenships}" th:value="${c.id}" th:text="${c.name}">
+                                    Гражданство
+                                </option>
                             </select>
                         </div>
                         <div>
                             <label>Государство</label>
                             <select th:field="*{stateId}">
                                 <option value="">-- не выбрано --</option>
-                                <option th:each="s : ${states}" th:value="${s.id}" th:text="${s.name}">Государство</option>
+                                <option th:each="s : ${states}" th:value="${s.id}" th:text="${s.name}">Государство
+                                </option>
                             </select>
                         </div>
                         <div>
                             <label>Город</label>
-                            <select th:field="*{cityId}" th:data-url="@{/location/cities/values}" disabled>
+                            <select th:field="*{cityId}" th:data-url="@{/location/cities/values}" disabled th:data-selected="${employee.cityId}">
                                 <option value="">-- не выбрано --</option>
                             </select>
                         </div>
@@ -303,6 +130,7 @@
             <tr>
                 <td class="edu-label">Университет</td>
                 <td>
+                    <input type="hidden" name="educations[__E__].id"/>
                     <div class="with-button">
                         <select class="university-select" name="educations[__E__].universityId">
                             <option value="">-- не выбрано --</option>
@@ -394,6 +222,7 @@
         <!-- Шаблон профиля: __P__ заменяется на индекс профиля -->
         <script type="text/x-template" id="profile-template">
             <div class="profile-head">
+                <input type="hidden" name="profiles[__P__].id"/>
                 <label>Название</label>
                 <input type="text" data-tab-title="1" name="profiles[__P__].name"/>
 
@@ -457,6 +286,7 @@
         <!-- Шаблон проекта: __P__ - индекс профиля, __R__ - индекс проекта -->
         <script type="text/x-template" id="project-template">
             <label>Проект</label>
+            <input type="hidden" name="profiles[__P__].projects[__R__].id"/>
             <input type="text" data-tab-title="1" name="profiles[__P__].projects[__R__].name"/>
 
             <label>Организация</label>
@@ -480,7 +310,8 @@
             <label>Навыки</label>
             <div class="with-button">
                 <div class="skills-box">
-                    <select class="skills-select" id="skills-__P__-__R__" name="profiles[__P__].projects[__R__].skillIds"
+                    <select class="skills-select" id="skills-__P__-__R__"
+                            name="profiles[__P__].projects[__R__].skillIds"
                             multiple="multiple"></select>
                 </div>
                 <button type="button" class="add-dictionary" data-dict="skill">Добавить</button>
