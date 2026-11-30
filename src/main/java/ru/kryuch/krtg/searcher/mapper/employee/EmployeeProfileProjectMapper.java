@@ -5,10 +5,13 @@ import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
 import org.mapstruct.Named;
 import org.mapstruct.ReportingPolicy;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.util.CollectionUtils;
 import ru.kryuch.krtg.searcher.dto.employee.profile.EmployeeProfileProjectDto;
+import ru.kryuch.krtg.searcher.entity.OrganisationEntity;
 import ru.kryuch.krtg.searcher.entity.employee.EmployeeProfileProjectEntity;
-import ru.kryuch.krtg.searcher.entity.development.DevelopmentSkillEntity;
 import ru.kryuch.krtg.searcher.mapper.TMapper;
+import ru.kryuch.krtg.searcher.repository.OrganisationRepository;
 
 import java.util.Collection;
 import java.util.Set;
@@ -18,27 +21,41 @@ import java.util.stream.Collectors;
     componentModel = "spring",
     unmappedTargetPolicy = ReportingPolicy.IGNORE
 )
-public abstract class EmployeeProfileProjectMapper implements TMapper<EmployeeProfileProjectEntity, EmployeeProfileProjectDto> {
-/*
-    @Override
-    @Mapping(target = "organisation", source = "organisation.name")
-    @Mapping(target = "skillIds", source = "skills", qualifiedByName = "skillNames")
+public abstract class EmployeeProfileProjectMapper extends EmployeeBaseElementMapper implements TMapper<EmployeeProfileProjectEntity, EmployeeProfileProjectDto> {
+
+    @Autowired
+    protected OrganisationRepository organisationRepository;
+
+    @Mapping(target = "skillIds", expression = "java(skillIds(entity.getSkills()))")
+    @Mapping(target = "organisationId", source = "organisation.id")
+    @Mapping(target = "roleId", source = "role.id")
     public abstract EmployeeProfileProjectDto fromEntity(EmployeeProfileProjectEntity entity);
+
+    @Mapping(target = "organisation", expression = "java(getOrg(dto))")
+    @Mapping(target = "skills", expression = "java(getSkills(dto.getSkillIds()))")
+    public abstract EmployeeProfileProjectEntity toEntity(EmployeeProfileProjectDto dto);
 
     @Override
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "profile", ignore = true)
     @Mapping(target = "organisation", ignore = true)
     @Mapping(target = "skills", ignore = true)
-    public abstract EmployeeProfileProjectEntity toEntity(EmployeeProfileProjectDto dto);
+    @Mapping(target = "role", ignore = true)
+    public abstract EmployeeProfileProjectEntity mergeToEntity(
+        EmployeeProfileProjectDto dto, @MappingTarget EmployeeProfileProjectEntity entity);
 
-    @Named("skillNames")
-    protected Set<String> skillNames(Collection<DevelopmentSkillEntity> skills) {
-        if (skills == null) {
+    @Named("organisationIds")
+    protected Set<Long> organisationIds(Collection<OrganisationEntity> organisations) {
+        if (CollectionUtils.isEmpty(organisations)) {
             return Set.of();
         }
-        return skills.stream()
-            .map(DevelopmentSkillEntity::getName)
+        return organisations.stream()
+            .map(OrganisationEntity::getId)
             .collect(Collectors.toSet());
-    }*/
+    }
+
+    protected OrganisationEntity getOrg(EmployeeProfileProjectDto dto) {
+        return organisationRepository.findById(dto.getOrganisationId()).orElseThrow();
+    }
+
 }

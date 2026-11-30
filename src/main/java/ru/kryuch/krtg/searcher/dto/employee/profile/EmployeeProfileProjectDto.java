@@ -13,7 +13,7 @@ public class EmployeeProfileProjectDto {
     private String description;
     private String progress;
     private Long organisationId;
-    private String role;
+    private Long roleId;
     private LocalDate startAt;
     private LocalDate endAt;
     private Set<Long> skillIds;

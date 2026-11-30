@@ -22,19 +22,20 @@ import java.util.stream.Collectors;
     unmappedTargetPolicy = ReportingPolicy.IGNORE,
     uses = {EmployeeProfileProjectMapper.class}
 )
-public abstract class EmployeeProfileMapper implements TMapper<EmployeeProfileEntity, EmployeeProfileDto> {
+public abstract class EmployeeProfileMapper extends EmployeeBaseElementMapper implements TMapper<EmployeeProfileEntity, EmployeeProfileDto> {
 
     @Autowired
     protected DevelopmentGradeRepository developmentGradeRepository;
 
     @Override
-    @Mapping(target = "skillIds", source = "skills", qualifiedByName = "skillIds")
+    @Mapping(target = "skillIds", expression = "java(skillIds(entity.getSkills()))")
     @Mapping(target = "gradeIds", source = "grades", qualifiedByName = "gradeIds")
     public abstract EmployeeProfileDto fromEntity(EmployeeProfileEntity entity);
 
     @Override
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "employee", ignore = true)
+    @Mapping(target = "skills", expression = "java(getSkills(dto.getSkillIds()))")
     @Mapping(target = "grades", expression = "java(getGrades(dto))")
     public abstract EmployeeProfileEntity toEntity(EmployeeProfileDto dto);
 
@@ -43,16 +44,6 @@ public abstract class EmployeeProfileMapper implements TMapper<EmployeeProfileEn
     @Mapping(target = "employee", ignore = true)
     @Mapping(target = "grades", ignore = true)
     public abstract EmployeeProfileEntity mergeToEntity(EmployeeProfileDto dto, @MappingTarget EmployeeProfileEntity entity);
-
-    @Named("skillIds")
-    protected Set<Long> skillIds(Collection<DevelopmentSkillEntity> profileSkills) {
-        if (profileSkills == null) {
-            return Set.of();
-        }
-        return profileSkills.stream()
-            .map(DevelopmentSkillEntity::getId)
-            .collect(Collectors.toSet());
-    }
 
     @Named("gradeIds")
     protected Set<Long> gradeIds(Collection<DevelopmentGradeEntity> grades) {

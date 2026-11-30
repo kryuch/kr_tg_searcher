@@ -9,7 +9,6 @@ import ru.kryuch.krtg.searcher.service.development.DevelopmentGradeService;
 @RequestMapping("/development/grades")
 public class DevelopmentGradeController extends TBaseController<DevelopmentGradeService> {
 
-
     public DevelopmentGradeController(final DevelopmentGradeService gradeService) {
         super(gradeService, "development/grade");
     }

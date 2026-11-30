@@ -18,8 +18,9 @@ import ru.kryuch.krtg.searcher.dto.employee.EmployeeProfileDto;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class EmployeeDto {
+public class EmployeeDto implements TDto{
     private Long id;
+    private String code;
     private String lastName;
     private String firstName;
     private String middleName;

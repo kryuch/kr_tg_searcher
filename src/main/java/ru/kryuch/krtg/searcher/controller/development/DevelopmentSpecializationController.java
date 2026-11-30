@@ -34,6 +34,6 @@ public class DevelopmentSpecializationController extends TBaseController<Develop
     @PostMapping("/add")
     @ResponseBody
     public void addValue(@RequestParam String code, @RequestParam String name) {
-      //  service.add(code, name);
+        service.add(code, name);
     }
 }

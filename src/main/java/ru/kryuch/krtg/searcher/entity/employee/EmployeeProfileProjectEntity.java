@@ -6,6 +6,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import ru.kryuch.krtg.searcher.entity.OrganisationEntity;
 import ru.kryuch.krtg.searcher.entity.TimestampedEntity;
+import ru.kryuch.krtg.searcher.entity.development.DevelopmentRoleEntity;
 import ru.kryuch.krtg.searcher.entity.development.DevelopmentSkillEntity;
 
 import java.time.LocalDate;
@@ -39,8 +40,9 @@ public class EmployeeProfileProjectEntity extends TimestampedEntity {
     @JoinColumn(name = "organisation_id")
     private OrganisationEntity organisation;
 
-    @Column(length = 255)
-    private String role;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "development_role_id")
+    private DevelopmentRoleEntity role;
 
     @Column(name = "start_at")
     private LocalDate startAt;

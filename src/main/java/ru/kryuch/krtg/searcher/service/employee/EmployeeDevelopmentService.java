@@ -7,9 +7,11 @@ import org.springframework.transaction.annotation.Transactional;
 
 import lombok.RequiredArgsConstructor;
 import ru.kryuch.krtg.searcher.dto.developement.DevelopmentGradeDto;
+import ru.kryuch.krtg.searcher.dto.developement.DevelopmentRoleDto;
 import ru.kryuch.krtg.searcher.dto.developement.DevelopmentSkillDto;
 import ru.kryuch.krtg.searcher.dto.developement.DevelopmentSpecializationDto;
 import ru.kryuch.krtg.searcher.service.development.DevelopmentGradeService;
+import ru.kryuch.krtg.searcher.service.development.DevelopmentRoleService;
 import ru.kryuch.krtg.searcher.service.development.DevelopmentSkillService;
 import ru.kryuch.krtg.searcher.service.development.DevelopmentSpecializationService;
 
@@ -18,6 +20,7 @@ import ru.kryuch.krtg.searcher.service.development.DevelopmentSpecializationServ
 @Transactional(readOnly = true)
 public class EmployeeDevelopmentService {
     private final DevelopmentSkillService skillService;
+    private final DevelopmentRoleService roleService;
     private final DevelopmentGradeService gradeService;
     private final DevelopmentSpecializationService specializationService;
 
@@ -32,4 +35,6 @@ public class EmployeeDevelopmentService {
     public List <DevelopmentSkillDto> getSkills() {
         return skillService.getAll();
     }
+
+    public List <DevelopmentRoleDto> getRoles() {return  roleService.getAll(); }
 }

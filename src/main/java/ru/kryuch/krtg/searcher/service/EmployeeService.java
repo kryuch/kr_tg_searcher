@@ -7,14 +7,15 @@ import org.springframework.transaction.annotation.Transactional;
 
 import lombok.extern.slf4j.Slf4j;
 import ru.kryuch.krtg.searcher.dto.EmployeeDto;
+import ru.kryuch.krtg.searcher.dto.OrganisationDto;
 import ru.kryuch.krtg.searcher.dto.developement.DevelopmentGradeDto;
+import ru.kryuch.krtg.searcher.dto.developement.DevelopmentRoleDto;
 import ru.kryuch.krtg.searcher.dto.developement.DevelopmentSkillDto;
 import ru.kryuch.krtg.searcher.dto.developement.DevelopmentSpecializationDto;
 import ru.kryuch.krtg.searcher.dto.education.EducationDegreeDto;
 import ru.kryuch.krtg.searcher.dto.education.EducationSpecialtyDto;
 import ru.kryuch.krtg.searcher.dto.education.EducationTypeDto;
 import ru.kryuch.krtg.searcher.dto.education.EducationUniversityDto;
-import ru.kryuch.krtg.searcher.dto.location.LocationCityDto;
 import ru.kryuch.krtg.searcher.dto.location.LocationLanguageDto;
 import ru.kryuch.krtg.searcher.dto.location.LocationStateDto;
 import ru.kryuch.krtg.searcher.entity.EmployeeEntity;
@@ -35,13 +36,15 @@ public class EmployeeService extends AbstractService<Long, EmployeeEntity, Emplo
     private final EmployeeEducationService employeeEducationService;
     private final EmployeeDevelopmentService employeeDevelopmentService;
     private final EmployeeLocationService employeeLocationService;
+    private final OrganisationService organisationService;
 
-    public EmployeeService(final EmployeeRepository repository, final EmployeeMapper mapper, final EmployeeHelper employeeHelper, final EmployeeEducationService employeeEducationService, final EmployeeDevelopmentService employeeDevelopmentService, final EmployeeLocationService employeeLocationService) {
+    public EmployeeService(final EmployeeRepository repository, final EmployeeMapper mapper, final EmployeeHelper employeeHelper, final EmployeeEducationService employeeEducationService, final EmployeeDevelopmentService employeeDevelopmentService, final EmployeeLocationService employeeLocationService, final OrganisationService organisationService) {
         super(repository, mapper, "Employee");
         this.employeeHelper = employeeHelper;
         this.employeeEducationService = employeeEducationService;
         this.employeeDevelopmentService = employeeDevelopmentService;
         this.employeeLocationService = employeeLocationService;
+        this.organisationService = organisationService;
     }
 
     public List<Long> getResumeIdsByFilter(EmployeeFilterForVacancyDto filter) {
@@ -82,11 +85,18 @@ public class EmployeeService extends AbstractService<Long, EmployeeEntity, Emplo
         return employeeDevelopmentService.getGrades();
     }
 
+    public List<DevelopmentRoleDto> getDevelopmentRoles() {
+        return employeeDevelopmentService.getRoles();
+    }
     public List<LocationLanguageDto> getLanguages() {
         return employeeLocationService.getLangs();
     }
 
     public List<LocationStateDto> getStates() {
         return employeeLocationService.getStates();
+    }
+
+    public List<OrganisationDto> getOrganisations() {
+        return organisationService.getAll();
     }
 }

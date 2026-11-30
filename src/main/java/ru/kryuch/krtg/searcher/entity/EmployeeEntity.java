@@ -15,7 +15,6 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
-import jakarta.persistence.Version;
 import lombok.Getter;
 import lombok.Setter;
 import ru.kryuch.krtg.searcher.entity.employee.EmployeeContactEntity;
@@ -78,7 +77,4 @@ public class EmployeeEntity extends TimestampedEntity {
     )
     private Set<EmployeeContactEntity> contacts = new HashSet<>();
 
-    @Version
-    @Column(name = "version", nullable = false)
-    private Long version;
 }

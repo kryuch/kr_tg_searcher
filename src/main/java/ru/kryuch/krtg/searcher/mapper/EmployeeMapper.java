@@ -37,7 +37,6 @@ public abstract class EmployeeMapper implements TMapper<EmployeeEntity, Employee
 
     @Override
     @Mapping(target = "id", ignore = true)
-    @Mapping(target = "version", ignore = true)
     @Mapping(target = "createdAt", ignore = true)
     @Mapping(target = "updatedAt", ignore = true)
     @Mapping(target = "isMale", source = "male")
@@ -49,7 +48,6 @@ public abstract class EmployeeMapper implements TMapper<EmployeeEntity, Employee
 
     @Override
     @Mapping(target = "id", ignore = true)
-    @Mapping(target = "version", ignore = true)
     @Mapping(target = "createdAt", ignore = true)
     @Mapping(target = "updatedAt", ignore = true)
     @Mapping(target = "isMale", source = "male")

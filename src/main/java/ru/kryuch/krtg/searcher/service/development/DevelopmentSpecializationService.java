@@ -16,4 +16,11 @@ public class DevelopmentSpecializationService extends AbstractService <Long, Dev
     public DevelopmentSpecializationService(final DevelopmentSpecializationRepository repository, final DevelopmentSpecializationMapper mapper) {
         super(repository, mapper, "DevelopmentSpecialization");
     }
+
+    public void add(String code, String name) {
+        DevelopmentSpecializationEntity entity = new DevelopmentSpecializationEntity();
+        entity.setCode(code);
+        entity.setName(name);
+        repository.save(entity);
+    }
 }

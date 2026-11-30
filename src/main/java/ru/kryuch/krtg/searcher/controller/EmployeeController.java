@@ -48,24 +48,19 @@ public class EmployeeController extends TBaseController<EmployeeService> {
         model.addAttribute("citizenships", states);
         model.addAttribute("states", states);
         model.addAttribute("universities", ((EmployeeService)service).getUniversities());
-        model.addAttribute("specializations", ((EmployeeService)service).getSpecialities());
+        model.addAttribute("specialities", ((EmployeeService)service).getSpecialities());
         model.addAttribute("educationDegree", ((EmployeeService)service).getEducationDegree());
         model.addAttribute("educationTypes", ((EmployeeService)service).getEducationTypes());
         model.addAttribute("specializations", ((EmployeeService)service).getDevelopmentSpecializations());
         model.addAttribute("skills", ((EmployeeService)service).getDevelopmentSkills());
+        model.addAttribute("roles", ((EmployeeService)service).getDevelopmentRoles());
         model.addAttribute("grades", ((EmployeeService)service).getDevelopmentGrades());
         model.addAttribute("languages", ((EmployeeService)service).getLanguages());
+        model.addAttribute("organisations", ((EmployeeService)service).getOrganisations());
         return renderer(templateName + "/edit", model);
     }
 
-    @GetMapping("/cities")
-    @ResponseBody
-    public List<OptionDto> cities(@RequestParam Long stateId) {
-        return null;/*locationCityService.getByStateId(stateId).stream()
-            .sorted(Comparator.comparing(LocationCityDto::getName, String.CASE_INSENSITIVE_ORDER))
-            .map(c -> new OptionDto(c.getId(), c.getName()))
-            .toList();*/
-    }
+
 
     @PostMapping("/save")
     public String save(@ModelAttribute("employee") EmployeeDto employee,

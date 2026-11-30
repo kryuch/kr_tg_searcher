@@ -1,14 +1,26 @@
 // ===== Справочники с кнопкой «Добавить» =====
 (function ($) {
+    var CODE_NAME = [
+        {param: "code", label: "Код", max: 10, required: true},
+        {param: "name", label: "Название", max: 255, required: true}
+    ];
     var dictionaries = {
-        university: {url: "/education/universities", select: ".university-select", title: "Новый университет"},
-        speciality: {url: "/education/speciality", select: ".speciality-select", title: "Новая специальность"},
-        specialization: {url: "/development/specializations", select: ".specialization-select", title: "Новое направление"},
-        skill: {url: "/development/skills", select: ".skills-select", title: "Новый навык", multi: true}
+        university: {url: "/education/universities", select: ".university-select", title: "Новый университет", fields: CODE_NAME},
+        speciality: {url: "/education/speciality", select: ".speciality-select", title: "Новая специальность", fields: CODE_NAME},
+        specialization: {url: "/development/specializations", select: ".specialization-select", title: "Новое направление", fields: CODE_NAME},
+        role: {url: "/development/roles", select: ".role-select", title: "Новая роль", fields: CODE_NAME},
+        skill: {url: "/development/skills", select: ".skills-select", title: "Новый навык", fields: CODE_NAME, multi: true},
+        organisation: {
+            url: "/organisations", select: ".organisation-select", title: "Новая организация",
+            fields: [
+                {param: "name", label: "Название", max: 255, required: true},
+                {param: "description", label: "Описание", max: 1000, required: false}
+            ]
+        }
     };
     var optionsCache = {};   // key -> актуальный список после первого обновления
-    var currentDict = null;
-    var $dictTarget = null;
+    var currentDict = null;  // справочник, для которого открыт диалог
+    var $dictTarget = null;  // селект, из которого открыли диалог
 
     var skillsMultiselect = {
         columns: 1,
@@ -26,11 +38,7 @@
                 current = current || [];
             }
             if (pick && pick.id && pick.$el && pick.$el[0] === this) {
-                if (multi) {
-                    current = current.concat(String(pick.id));
-                } else {
-                    current = String(pick.id);
-                }
+                current = multi ? current.concat(String(pick.id)) : String(pick.id);
             }
             $s.empty();
             if (!multi) {
@@ -83,10 +91,14 @@
 
     $(document).on("click", ".add-dictionary", function () {
         currentDict = $(this).data("dict");
+        var cfg = dictionaries[currentDict];
         $dictTarget = $(this).closest(".with-button").find("select").first();
         var $dlg = $("#dictionary-dialog");
-        $dlg.find(".dict-title").text(dictionaries[currentDict].title);
-        $dlg.find("input").val("");
+        $dlg.find(".dict-title").text(cfg.title);
+        $.each(cfg.fields, function (i, f) {
+            $dlg.find(".dict-l" + (i + 1)).text(f.label);
+            $dlg.find(".dict-f" + (i + 1)).val("").attr("maxlength", f.max);
+        });
         Fancybox.show([{src: "#dictionary-dialog", type: "inline"}]);
     });
 
@@ -96,25 +108,33 @@
 
     $(document).on("click", ".dict-create", function () {
         var $dlg = $(this).closest(".dictionary-dialog");
-        var code = $.trim($dlg.find(".dict-code").val());
-        var name = $.trim($dlg.find(".dict-name").val());
-        if (!code || !name) {
-            alert("Заполните код и название");
+        var key = currentDict;
+        var cfg = dictionaries[key];
+        var data = {};
+        var valid = true;
+        $.each(cfg.fields, function (i, f) {
+            var v = $.trim($dlg.find(".dict-f" + (i + 1)).val());
+            if (f.required && !v) {
+                valid = false;
+            }
+            data[f.param] = v;
+        });
+        if (!valid) {
+            alert("Заполните обязательные поля");
             return;
         }
-        var key = currentDict;
         Fancybox.close();
 
         $.ajax({
-            url: dictionaries[key].url + "/add",
+            url: cfg.url + "/add",
             method: "POST",
-            data: {code: code, name: name},
+            data: data,
             beforeSend: function (xhr) {
                 xhr.setRequestHeader(csrfHeader, csrfToken); // объявлены в общем шаблоне
             }
         })
             .done(function (newId) {
-                reloadDictionary(key, $.isNumeric(newId) ? newId : null, name);
+                reloadDictionary(key, $.isNumeric(newId) ? newId : null, data.name);
             })
             .fail(function () { alert("Не удалось создать запись"); });
     });
@@ -122,6 +142,7 @@
 
 // ===== Профили и проекты =====
 jQuery(function ($) {
+    var api = (window.employeeForm = window.employeeForm || {});
     var $profileTabs = $("#profile-tabs").tabs();
     var profileTpl = $("#profile-template").html();
     var projectTpl = $("#project-template").html();
@@ -152,7 +173,12 @@ jQuery(function ($) {
         $tabs.find("li").removeClass("ui-corner-top").addClass("ui-corner-left");
         $tabs.tabs("option", "active", $tabs.children("ul").children().length - 1);
 
-        initSkillSelects($("#" + id)); // после активации вкладки, чтобы панель была видима
+        // после активации вкладки, чтобы панель была видима
+        var $panelNew = $("#" + id);
+        $panelNew.find("select.organisation-select").html($("#organisation-options-template").html());
+        $panelNew.find("select.role-select").html($("#role-options-template").html());
+        applyDictionaryCache($panelNew); // если списки уже обновляли, берём свежие
+        initSkillSelects($panelNew);
     }
 
     function addProfile() {
@@ -191,6 +217,9 @@ jQuery(function ($) {
         addProject($panel); // по умолчанию один проект
     }
 
+    api.addProfile = addProfile;
+    api.addProject = addProject;
+
     // подпись вкладки = введённое название (или "Профиль N"/"Проект N" по умолчанию)
     $(document).on("input", "[data-tab-title]", function () {
         var panelId = $(this).closest(".ui-tabs-panel").attr("id");
@@ -209,10 +238,13 @@ jQuery(function ($) {
 
 // ===== Государство -> города =====
 jQuery(function ($) {
+    var api = (window.employeeForm = window.employeeForm || {});
     var $state = $("#stateId");
     var $city = $("#cityId");
+    var seq = 0; // номер последнего запроса: ответы устаревших запросов игнорируются
 
     function loadCities(selectedId) {
+        var my = ++seq;
         var stateId = $state.val();
         $city.empty().append('<option value="">-- не выбрано --</option>');
 
@@ -222,6 +254,9 @@ jQuery(function ($) {
         }
         $.getJSON($city.data("url"), {stateId: stateId})
             .done(function (items) {
+                if (my !== seq) {
+                    return;
+                }
                 $.each(items, function (_, it) {
                     $city.append($("<option>").val(it.id).text(it.name));
                 });
@@ -230,9 +265,13 @@ jQuery(function ($) {
                 }
             })
             .always(function () {
-                $city.prop("disabled", false);
+                if (my === seq) {
+                    $city.prop("disabled", false);
+                }
             });
     }
+
+    api.loadCities = loadCities;
 
     $state.on("change", function () {
         loadCities();
@@ -243,6 +282,7 @@ jQuery(function ($) {
 
 // ===== Правые вкладки и языки =====
 jQuery(function ($) {
+    var api = (window.employeeForm = window.employeeForm || {});
     $("#right-tabs").tabs();
 
     var languageTpl = $("#language-template").html();
@@ -267,6 +307,8 @@ jQuery(function ($) {
         $("#languages-body").append($row);
     }
 
+    api.addLanguage = addLanguage;
+
     $("#add-language").on("click", function () {
         addLanguage(); // новые строки по кнопке остаются пустыми
     });
@@ -282,6 +324,7 @@ jQuery(function ($) {
 
 // ===== Образование =====
 jQuery(function ($) {
+    var api = (window.employeeForm = window.employeeForm || {});
     var educationTpl = $("#education-template").html();
 
     function addEducation() {
@@ -299,10 +342,151 @@ jQuery(function ($) {
         });
     }
 
+    api.addEducation = addEducation;
+
     $("#add-education").on("click", addEducation);
 
     $(document).on("click", ".remove-education", function () {
         $(this).closest(".education-item").remove();
         reindexEducations();
     });
+});
+// ===== Сохранение формы и восстановление (режим debug: переживает перезапуск) =====
+// Должен идти последним: использует функции, которые выставили блоки выше.
+jQuery(function ($) {
+    var api = window.employeeForm;
+    var KEY = "employeeFormDraft";
+    var DEBUG_KEY = "employeeFormDebug";
+    var $form = $("form.edit-form");
+
+    // ?debug=1 включает режим, ?debug=clear стирает черновик, ?debug=0 выключает режим
+    var debug = (function () {
+        var m = /[?&]debug=(\w+)/.exec(location.search);
+        try {
+            if (m) {
+                if (m[1] === "1") {
+                    localStorage.setItem(DEBUG_KEY, "1");
+                } else if (m[1] === "clear") {
+                    sessionStorage.removeItem(KEY);
+                } else {
+                    localStorage.removeItem(DEBUG_KEY);
+                    sessionStorage.removeItem(KEY);
+                }
+            }
+            return localStorage.getItem(DEBUG_KEY) === "1";
+        } catch (e) {
+            return false;
+        }
+    })();
+
+    function saveDraft() {
+        try {
+            var pairs = $form.serializeArray().filter(function (p) {
+                return p.name.charAt(0) !== "_"; // служебные поля вроде _csrf не храним
+            });
+            sessionStorage.setItem(KEY, JSON.stringify(pairs));
+        } catch (e) {
+            // хранилище недоступно: просто не сможем восстановить
+        }
+    }
+
+    // 1. Всегда сохраняем при отправке
+    $form.on("submit", saveDraft);
+
+    // в режиме debug ещё и при любом изменении полей
+    if (debug) {
+        var timer = null;
+        $form.on("input change", function () {
+            clearTimeout(timer);
+            timer = setTimeout(saveDraft, 300);
+        });
+    }
+
+    // 2. При загрузке страницы решаем, восстанавливать ли
+    var raw = null;
+    try {
+        raw = sessionStorage.getItem(KEY);
+        if (!debug) {
+            sessionStorage.removeItem(KEY); // обычный режим: черновик живёт до первой загрузки
+        }
+    } catch (e) {
+        return;
+    }
+    // обычный режим: только после ошибки (есть .alert-danger); debug: всегда, если есть черновик
+    if (!raw || (!debug && !$(".alert-danger").length)) {
+        return;
+    }
+    var pairs;
+    try {
+        pairs = JSON.parse(raw);
+    } catch (e) {
+        return;
+    }
+    restore(pairs);
+
+    function restore(pairs) {
+        // сколько профилей, проектов, языков и образований было в форме
+        var maxProfile = 0, maxProject = {}, maxLang = -1, maxEdu = -1;
+        var byName = {};
+        pairs.forEach(function (p) {
+            (byName[p.name] = byName[p.name] || []).push(p.value);
+            var m;
+            if ((m = /^profiles\[(\d+)\]\.projects\[(\d+)\]/.exec(p.name))) {
+                maxProject[m[1]] = Math.max(maxProject[m[1]] || 0, +m[2]);
+            }
+            if ((m = /^profiles\[(\d+)\]/.exec(p.name))) {
+                maxProfile = Math.max(maxProfile, +m[1]);
+            }
+            if ((m = /^languages\[(\d+)\]/.exec(p.name))) {
+                maxLang = Math.max(maxLang, +m[1]);
+            }
+            if ((m = /^educations\[(\d+)\]/.exec(p.name))) {
+                maxEdu = Math.max(maxEdu, +m[1]);
+            }
+        });
+
+        // достраиваем структуру: профиль 0 и его проект 0 уже есть
+        for (var p = 0; p <= maxProfile; p++) {
+            if (p > 0) {
+                api.addProfile();
+            }
+            for (var r = 1; r <= (maxProject[p] || 0); r++) {
+                api.addProject($("#profile-tab-" + p));
+            }
+        }
+        $("#languages-body").empty(); // убираем строку по умолчанию
+        for (var l = 0; l <= maxLang; l++) {
+            api.addLanguage();
+        }
+        for (var e = 0; e <= maxEdu; e++) {
+            api.addEducation();
+        }
+
+        // расставляем значения по name
+        $.each(byName, function (name, values) {
+            if (name === "cityId") {
+                return; // города грузятся отдельно, ниже
+            }
+            var $el = $form.find('[name="' + name + '"]');
+            if (!$el.length) {
+                return;
+            }
+            if ($el.is("select[multiple]")) {
+                $el.val(values);
+            } else {
+                $el.val(values[0]);
+            }
+        });
+
+        $form.find("select[multiple]").multiselect("reload"); // плагин перестраивается по <select>
+        $form.find("[data-tab-title]").trigger("input");      // подписи вкладок
+        $("#profile-tabs").tabs("option", "active", 0);
+        $(".projects-tabs").each(function () {
+            $(this).tabs("option", "active", 0);
+        });
+
+        if (byName.cityId) {
+            api.loadCities(byName.cityId[0]); // государство уже выставлено выше
+        }
+    }
 });

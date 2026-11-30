@@ -16,4 +16,11 @@ public class DevelopmentSkillService extends AbstractService <Long, DevelopmentS
     public DevelopmentSkillService(final DevelopmentSkillRepository repository, final DevelopmentSkillMapper mapper) {
         super(repository, mapper, "DevelopmentSkill");
     }
+
+    public void add(String code, String name) {
+        DevelopmentSkillEntity entity = new DevelopmentSkillEntity();
+        entity.setCode(code);
+        entity.setName(name);
+        repository.save(entity);
+    }
 }

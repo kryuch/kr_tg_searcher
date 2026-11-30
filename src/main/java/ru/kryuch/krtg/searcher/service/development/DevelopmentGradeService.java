@@ -10,7 +10,6 @@ import ru.kryuch.krtg.searcher.service.AbstractService;
 @Service
 public class DevelopmentGradeService extends AbstractService<Long, DevelopmentGradeEntity, DevelopmentGradeDto, DevelopmentGradeMapper, DevelopmentGradeRepository> {
 
-
     public DevelopmentGradeService(final DevelopmentGradeRepository repository, final DevelopmentGradeMapper mapper) {
         super(repository, mapper, "Grade");
     }
