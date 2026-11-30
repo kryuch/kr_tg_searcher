@@ -6,6 +6,7 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 
@@ -45,22 +46,17 @@ public class EmployeeController extends TBaseController<EmployeeService> {
             .citizenshipId(defaultStateId)
             .stateId(defaultStateId)
             .build());
-        model.addAttribute("citizenships", states);
-        model.addAttribute("states", states);
-        model.addAttribute("universities", ((EmployeeService)service).getUniversities());
-        model.addAttribute("specialities", ((EmployeeService)service).getSpecialities());
-        model.addAttribute("educationDegree", ((EmployeeService)service).getEducationDegree());
-        model.addAttribute("educationTypes", ((EmployeeService)service).getEducationTypes());
-        model.addAttribute("specializations", ((EmployeeService)service).getDevelopmentSpecializations());
-        model.addAttribute("skills", ((EmployeeService)service).getDevelopmentSkills());
-        model.addAttribute("roles", ((EmployeeService)service).getDevelopmentRoles());
-        model.addAttribute("grades", ((EmployeeService)service).getDevelopmentGrades());
-        model.addAttribute("languages", ((EmployeeService)service).getLanguages());
-        model.addAttribute("organisations", ((EmployeeService)service).getOrganisations());
+
+        setValuesToForm(model);
         return renderer(templateName + "/edit", model);
     }
 
-
+    @GetMapping("/{employeeId}")
+    public String edit(@PathVariable("employeeId") Long employeeId, Model model) {
+        model.addAttribute("employee", service.get(employeeId));
+        setValuesToForm(model);
+        return renderer(templateName + "/edit", model);
+    }
 
     @PostMapping("/save")
     public String save(@ModelAttribute("employee") EmployeeDto employee,
@@ -84,6 +80,22 @@ public class EmployeeController extends TBaseController<EmployeeService> {
             redirectAttributes.addFlashAttribute("errorMessage", "Не удалось сохранить: " + e.getMessage());
             return "redirect:/employees/add";
         }
+    }
+
+    private void setValuesToForm(Model model) {
+        List<LocationStateDto> states = ((EmployeeService)service).getStates();
+        model.addAttribute("citizenships", states);
+        model.addAttribute("states", states);
+        model.addAttribute("universities", ((EmployeeService)service).getUniversities());
+        model.addAttribute("specialities", ((EmployeeService)service).getSpecialities());
+        model.addAttribute("educationDegree", ((EmployeeService)service).getEducationDegree());
+        model.addAttribute("educationTypes", ((EmployeeService)service).getEducationTypes());
+        model.addAttribute("specializations", ((EmployeeService)service).getDevelopmentSpecializations());
+        model.addAttribute("skills", ((EmployeeService)service).getDevelopmentSkills());
+        model.addAttribute("roles", ((EmployeeService)service).getDevelopmentRoles());
+        model.addAttribute("grades", ((EmployeeService)service).getDevelopmentGrades());
+        model.addAttribute("languages", ((EmployeeService)service).getLanguages());
+        model.addAttribute("organisations", ((EmployeeService)service).getOrganisations());
     }
 
     /** Форма всегда шлёт пустые контакты, профиль и проект по умолчанию, поэтому незаполненное убираем. */

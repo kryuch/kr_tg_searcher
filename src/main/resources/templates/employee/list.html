@@ -21,7 +21,7 @@
             <tr>
                 <td><span th:text="${employeeItem.id}"> Id </span></td>
                 <td><span th:text="${employeeItem.citizenshipId}"> Гражданство </span></td>
-                <td><span th:text="${employeeItem.name}"> Имя </span></td>
+                <td><a th:href="@{/employees/{id}(id=${employeeItem.id})}" th:text="${employeeItem.name}">Имя</a></td>
                 <td><span th:text="${employeeItem.birthDate}"> Дата рождения </span></td>
             </tr>
         </th:block>
