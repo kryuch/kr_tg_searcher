@@ -14,7 +14,6 @@ import ru.kryuch.krtg.searcher.repository.education.EducationDegreeRepository;
 import ru.kryuch.krtg.searcher.repository.education.EducationSpecialtyRepository;
 import ru.kryuch.krtg.searcher.repository.education.EducationTypeRepository;
 import ru.kryuch.krtg.searcher.repository.education.EducationUniversityRepository;
-
 @Mapper(
     componentModel = "spring",
     unmappedTargetPolicy = ReportingPolicy.IGNORE
@@ -36,6 +35,17 @@ public abstract class EmployeeEducationMapper implements TMapper<EmployeeEducati
     @Mapping(target = "degreeId", source = "degree.id")
     public abstract EmployeeEducationDto fromEntity(EmployeeEducationEntity entity);
 
+    @Override
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "employee", ignore = true)
+    public abstract EmployeeEducationEntity toEntity(EmployeeEducationDto dto);
+
+    @Override
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "employee", ignore = true)
+    public abstract EmployeeEducationEntity mergeToEntity(
+        EmployeeEducationDto dto, @MappingTarget EmployeeEducationEntity entity);
+
     @AfterMapping
     protected void afterToEntity(@MappingTarget EmployeeEducationEntity entity, EmployeeEducationDto dto) {
         entity.setUniversity(universityRepository.findById(dto.getUniversityId()).orElseThrow());
@@ -43,6 +53,4 @@ public abstract class EmployeeEducationMapper implements TMapper<EmployeeEducati
         entity.setDegree(degreeRepository.findById(dto.getDegreeId()).orElseThrow());
         entity.setEducationType(educationTypeRepository.findById(dto.getEducationTypeId()).orElseThrow());
     }
-
-
 }

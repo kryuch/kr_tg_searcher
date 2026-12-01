@@ -6,18 +6,17 @@ import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
 import org.mapstruct.ReportingPolicy;
 import ru.kryuch.krtg.searcher.dto.employee.resume.EmployeeResumeProfileDto;
-import ru.kryuch.krtg.searcher.dto.employee.resume.profile.EmployeeResumeProfileProjectDto;
 import ru.kryuch.krtg.searcher.entity.development.DevelopmentGradeEntity;
 import ru.kryuch.krtg.searcher.entity.development.DevelopmentSkillEntity;
 import ru.kryuch.krtg.searcher.entity.employee.EmployeeProfileEntity;
-import ru.kryuch.krtg.searcher.entity.employee.EmployeeProfileProjectEntity;
 import ru.kryuch.krtg.searcher.mapper.TMapper;
 
 import java.util.stream.Collectors;
 
 @Mapper(
     componentModel = "spring",
-    unmappedTargetPolicy = ReportingPolicy.IGNORE
+    unmappedTargetPolicy = ReportingPolicy.IGNORE,
+    uses = {EmployeeResumeProfileProjectMapper.class}
 )
 public abstract class EmployeeResumeProfileMapper implements TMapper <EmployeeProfileEntity, EmployeeResumeProfileDto> {
 

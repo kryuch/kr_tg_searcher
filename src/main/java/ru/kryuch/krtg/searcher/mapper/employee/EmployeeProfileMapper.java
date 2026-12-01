@@ -50,6 +50,7 @@ public abstract class EmployeeProfileMapper extends EmployeeBaseElementMapper im
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "employee", ignore = true)
     @Mapping(target = "grades", ignore = true)
+    @Mapping(target = "skills", expression = "java(getSkills(dto.getSkillIds()))")
     public abstract EmployeeProfileEntity mergeToEntity(EmployeeProfileDto dto, @MappingTarget EmployeeProfileEntity entity);
 
     @Named("gradeIds")
