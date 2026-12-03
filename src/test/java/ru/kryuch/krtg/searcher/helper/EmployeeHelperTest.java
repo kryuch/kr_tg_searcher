@@ -22,11 +22,11 @@ import ru.kryuch.krtg.searcher.type.ContactType;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -60,16 +60,16 @@ class EmployeeHelperTest {
             .citizenshipId(7L)
             .cityId(68L)
             .contacts(List.of(new EmployeeContactDto("+7 999 123-45-67", ContactType.PHONE)))
-            .languages(List.of(createLanguage("русский", "C2")))
+            .languages(List.of(createLanguage(100L, "C2")))
             .build();
 
         LocationStateEntity state = new LocationStateEntity();
-        state.setId(1L);
+        state.setId(7L);
         state.setCode("RU");
         state.setName("Россия");
 
         LocationCityEntity city = new LocationCityEntity();
-        city.setId(10L);
+        city.setId(68L);
         city.setName("Москва");
         city.setState(state);
 
@@ -85,9 +85,9 @@ class EmployeeHelperTest {
         mappedEntity.setIsMale(true);
 
         when(employeeMapper.toEntity(dto)).thenReturn(mappedEntity);
-        when(locationStateRepository.findByCode("RU")).thenReturn(Optional.of(state));
-        when(locationCityRepository.findByNameAndStateId("Москва", 1L)).thenReturn(Optional.of(city));
-        when(locationLanguageRepository.findByName("русский")).thenReturn(Optional.of(language));
+        when(locationStateRepository.findById(state.getId())).thenReturn(Optional.of(state));
+        when(locationCityRepository.findById(city.getId())).thenReturn(Optional.of(city));
+        when(locationLanguageRepository.findById(language.getId())).thenReturn(Optional.of(language));
 
         // when
         EmployeeEntity result = employeeHelper.dtoToEntity(dto);
@@ -108,7 +108,7 @@ class EmployeeHelperTest {
     }
 
     @Test
-    void dtoToEntity_shouldHandleNullCitizenship() {
+    void dtoToEntity_shouldRejectMissingCitizenship() {
         // given
         EmployeeDto dto = EmployeeDto.builder()
             .lastName("Иванов")
@@ -124,16 +124,17 @@ class EmployeeHelperTest {
 
         EmployeeEntity mappedEntity = new EmployeeEntity();
         when(employeeMapper.toEntity(dto)).thenReturn(mappedEntity);
-        when(locationStateRepository.findByCode("XX")).thenReturn(Optional.empty());
+        when(locationStateRepository.findById(dto.getCitizenshipId())).thenReturn(Optional.empty());
 
         // when / then
         assertThatThrownBy(() -> employeeHelper.dtoToEntity(dto))
-            .isInstanceOf(NullPointerException.class);
+            .isInstanceOf(NoSuchElementException.class);
     }
 
     @Test
     void dtoToEntity_shouldHandleMissingLanguage() {
         // given
+        long missingLanguageId = 999L;
         EmployeeDto dto = EmployeeDto.builder()
             .lastName("Иванов")
             .firstName("Иван")
@@ -143,28 +144,29 @@ class EmployeeHelperTest {
             .citizenshipId(7L)
             .cityId(68L)
             .contacts(List.of())
-            .languages(List.of(createLanguage("неизвестный", "A1")))
+            .languages(List.of(createLanguage(missingLanguageId, "A1")))
             .build();
 
         LocationStateEntity state = new LocationStateEntity();
-        state.setId(1L);
+        state.setId(7L);
         LocationCityEntity city = new LocationCityEntity();
-        city.setId(10L);
+        city.setId(68L);
 
         EmployeeEntity mappedEntity = new EmployeeEntity();
         when(employeeMapper.toEntity(dto)).thenReturn(mappedEntity);
-        when(locationStateRepository.findByCode("RU")).thenReturn(Optional.of(state));
-        when(locationCityRepository.findByNameAndStateId("Москва", 1L)).thenReturn(Optional.of(city));
-        when(locationLanguageRepository.findByName("неизвестный")).thenReturn(Optional.empty());
+        when(locationStateRepository.findById(state.getId())).thenReturn(Optional.of(state));
+        when(locationCityRepository.findById(city.getId())).thenReturn(Optional.of(city));
+        when(locationLanguageRepository.findById(missingLanguageId)).thenReturn(Optional.empty());
 
         // when / then
         assertThatThrownBy(() -> employeeHelper.dtoToEntity(dto))
-            .isInstanceOf(java.util.NoSuchElementException.class);
+            .isInstanceOf(NoSuchElementException.class);
+        verify(locationLanguageRepository).findById(missingLanguageId);
     }
 
-    private EmployeeLanguageDto createLanguage(String name, String level) {
+    private EmployeeLanguageDto createLanguage(long languageId, String level) {
         EmployeeLanguageDto lang = new EmployeeLanguageDto();
-        lang.setLanguageId(7L);
+        lang.setLanguageId(languageId);
         lang.setLevel(level);
         return lang;
     }

@@ -27,6 +27,10 @@ public enum SettingCode {
     AI_API_KEY("ai_api_key"),
     AI_VACANCY_PROMPT("ai_vacancy_promt"),
 
+    AI_RESUME_SCHEMA("ai_resume_schema"),
+    AI_RESUME_TAILOR("ai_resume_tailor"),
+    AI_RESUME_PARSING("ai_resume_parsing"),
+
     // General
     RESUME("resume"),
     TERM("term"),
