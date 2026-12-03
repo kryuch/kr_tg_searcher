@@ -6,6 +6,7 @@ import org.springframework.util.CollectionUtils;
 import ru.kryuch.krtg.searcher.dto.EmployeeDto;
 import ru.kryuch.krtg.searcher.dto.employee.EmployeeContactDto;
 import ru.kryuch.krtg.searcher.dto.employee.EmployeeLanguageDto;
+import ru.kryuch.krtg.searcher.dto.employee.EmployeeResumeDto;
 import ru.kryuch.krtg.searcher.entity.EmployeeEntity;
 import ru.kryuch.krtg.searcher.entity.employee.EmployeeContactEntity;
 import ru.kryuch.krtg.searcher.entity.employee.EmployeeEducationEntity;
@@ -13,6 +14,8 @@ import ru.kryuch.krtg.searcher.entity.employee.EmployeeLanguageEntity;
 import ru.kryuch.krtg.searcher.entity.employee.EmployeeProfileEntity;
 import ru.kryuch.krtg.searcher.entity.employee.EmployeeProfileProjectEntity;
 import ru.kryuch.krtg.searcher.mapper.EmployeeMapper;
+import ru.kryuch.krtg.searcher.mapper.employee.EmployeeResumeMapper;
+import ru.kryuch.krtg.searcher.mapper.employee.EmployeeResumeMapperImpl;
 import ru.kryuch.krtg.searcher.repository.employee.EmployeeRepository;
 import ru.kryuch.krtg.searcher.repository.location.LocationCityRepository;
 import ru.kryuch.krtg.searcher.repository.location.LocationLanguageRepository;
@@ -33,6 +36,7 @@ import java.util.stream.Collectors;
 public class EmployeeHelper {
 
     private final EmployeeMapper employeeMapper;
+    private final EmployeeResumeMapper employeeResumeMapper;
     private final LocationStateRepository locationStateRepository;
     private final LocationCityRepository locationCityRepository;
     private final LocationLanguageRepository locationLanguageRepository;
@@ -66,6 +70,20 @@ public class EmployeeHelper {
 
         entity.setCitizenship(locationStateRepository.findById(dto.getCitizenshipId()).orElseThrow());
         entity.setCity(locationCityRepository.findById(dto.getCityId()).orElseThrow());
+
+        syncContacts(entity, dto.getContacts());
+        syncLanguages(entity, dto.getLanguages());
+        linkProfiles(entity);
+        linkEducations(entity);
+
+        return entity;
+    }
+
+    public EmployeeEntity dtoToEntity(EmployeeResumeDto dto) {
+        EmployeeEntity entity= employeeResumeMapper.toEntity(dto);
+
+        entity.setCitizenship(locationStateRepository.findByName(dto.getCitizenship()).orElseThrow());
+        entity.setCity(locationCityRepository.findByName(dto.getCity()).orElseThrow());
 
         syncContacts(entity, dto.getContacts());
         syncLanguages(entity, dto.getLanguages());

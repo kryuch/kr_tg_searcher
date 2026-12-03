@@ -27,8 +27,8 @@ import java.util.List;
 public abstract class EmployeeMapper implements TMapper<EmployeeEntity, EmployeeDto> {
 
     @Override
-    @Mapping(target = "gender", ignore = true)          // вычисляется в @AfterMapping
-    @Mapping(target = "isMale", source = "isMale")      // Boolean -> boolean
+    @Mapping(target = "gender", expression = "java(entity.getIsMale() == null ? null : (entity.getIsMale() ? \"Мужской\" : \"Женский\"))")
+    @Mapping(target = "isMale", source = "isMale")
     @Mapping(target = "citizenshipId", source = "citizenship.id")
     @Mapping(target = "cityId", source = "city.id")
     @Mapping(target = "stateId", source = "city.state.id")

@@ -8,6 +8,7 @@ import java.util.Optional;
 public interface LocationStateRepository extends TRepository<LocationStateEntity, Long> {
 
     Optional<LocationStateEntity> findByCode(String code);
+    Optional<LocationStateEntity> findByName(String name);
 
     boolean existsByCode(String code);
 }
