@@ -7,7 +7,10 @@ import ru.kryuch.krtg.searcher.dto.resume.ResumeDto;
 import ru.kryuch.krtg.searcher.exception.BusinessException;
 import ru.kryuch.krtg.searcher.helper.parser.EmployeeResumeJsonParser;
 import ru.kryuch.krtg.searcher.integration.deepseek.DeepseekClient;
+import ru.kryuch.krtg.searcher.service.SettingService;
+import ru.kryuch.krtg.searcher.type.setting.SettingCode;
 
+import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
@@ -17,13 +20,34 @@ import java.util.concurrent.ConcurrentMap;
 public class EmployeeResumeBuilderService {
     private final DeepseekClient deepseekClient;
     private final EmployeeResumeJsonParser parser;
+    private final SettingService settingsService;
 
     private final ConcurrentMap<Integer, ResumeSession> sessions = new ConcurrentHashMap<>();
 
     private final static String READY = "READY";
 
-    private static String prepareMessage() {
-        return "Тебе нужно превратить произвольные сведения о человеке и его навыках в JSON-документ без пояснений и блока Markdown. Объект содержит четыре поля: schemaVersion - целое число, версия схемы (обычно 1); person - объект с данными человека; education - массив записей об образовании; profiles - массив профилей (направлений) с навыками и проектами.Объект person содержит: lastName, firstName, middleName - строки (фамилия, имя, отчество); birthDate - дата рождения строкой в формате ГГГГ-ММ-ДД; gender - строка, строго одно из двух значений: MALE (мужчина) или FEMALE (женщина); citizenship - строка (гражданство).Массив education состоит из объектов, каждый содержит: university - строка (вуз); specialty - строка (специальность); educationType - строка (тип образования, например высшее); startYear и endYear - целые числа (годы начала и окончания).Массив profiles состоит из объектов, каждый содержит: direction - строка (направление, например Backend); grade - строка (грейд, например Junior, Middle, Senior); skills - массив навыков; projects - массив проектов.Каждый объект навыка в skills содержит: name - строка (название навыка); category - строка, строго одно из значений: LANGUAGE (язык программирования), FRAMEWORK (фреймворк), DATABASE (база данных), TOOL (инструмент), METHODOLOGY (методология), SOFT_SKILL (soft skill), OTHER (другое); level - целое число (уровень владения).Каждый объект проекта в projects содержит: organization - строка (организация); position - строка (должность); startDate и endDate - даты строкой в формате ГГГГ-ММ-ДД; description - строка (описание); technologies - массив строк (использованные технологии).Правила заполнения: категории навыков и пол записывай только именами констант из списков выше, а не их русскими подписями; все даты только в формате ГГГГ-ММ-ДД; ничего не выдумывай - если данных нет, ставь null или опускай необязательное поле; если список пуст, оставляй пустой массив; числа записывай без кавычек, строки - в кавычках.Пример готового документа:{\"schemaVersion\":1,\"person\":{\"lastName\":\"Иванов\",\"firstName\":\"Иван\",\"middleName\":\"Иванович\",\"birthDate\":\"1995-04-12\",\"gender\":\"MALE\",\"citizenship\":\"РФ\"},\"education\":[{\"university\":\"МГУ\",\"specialty\":\"Прикладная математика\",\"educationType\":\"высшее\",\"startYear\":2013,\"endYear\":2017}],\"profiles\":[{\"direction\":\"Backend\",\"grade\":\"Middle\",\"skills\":[{\"name\":\"Java\",\"category\":\"LANGUAGE\",\"level\":4},{\"name\":\"Spring\",\"category\":\"FRAMEWORK\",\"level\":3}],\"projects\":[{\"organization\":\"ООО Ромашка\",\"position\":\"Разработчик\",\"startDate\":\"2020-01-10\",\"endDate\":\"2022-06-30\",\"description\":\"Разработка API\",\"technologies\":[\"Java\",\"Spring\",\"PostgreSQL\"]}]}]}. Как будешь готов к работе, напиши в чате \"%s\"".formatted(READY);
+    private String prepareMessage() {
+        String schemaPrompt = requirePrompt(SettingCode.AI_RESUME_SCHEMA);
+        String parsingPrompt = requirePrompt(SettingCode.AI_RESUME_PARSING);
+
+        return """
+                Инструкция: %s
+                Схема: %s
+                Когда будешь готов, ответь только %s.
+                """.formatted(parsingPrompt, schemaPrompt, READY);
+    }
+
+    private String requirePrompt(SettingCode settingCode) {
+        String code = settingCode.getCode();
+        String prompt;
+        try {
+            prompt = settingsService.getValueByCode(code);
+        } catch (IndexOutOfBoundsException e) {
+            throw new BusinessException("Не найдено значение настройки " + code, e);
+        }
+        return Optional.ofNullable(prompt)
+                .filter(value -> !value.isBlank())
+                .orElseThrow(() -> new BusinessException("Не найдено значение настройки " + code));
     }
 
     private void prepareSession(Integer groupId) throws InterruptedException {

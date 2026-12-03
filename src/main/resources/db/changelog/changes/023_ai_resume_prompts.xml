@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.9.xsd">
+
+    <changeSet id="023-001-insert-ai-resume-prompts" author="ClickPacker">
+        <preConditions onFail="HALT">
+            <sqlCheck expectedResult="1">
+                SELECT COUNT(*) FROM krrg_setting_groups WHERE code = 'admin'
+            </sqlCheck>
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM krrg_settings WHERE code IN ('ai_resume_schema', 'ai_resume_tailor', 'ai_resume_parsing')
+            </sqlCheck>
+        </preConditions>
+        <sql><![CDATA[
+            INSERT INTO krrg_settings
+                (code, title, group_id, setting_type, sort_order, is_large, is_admin, created_at, updated_at)
+            SELECT prompt.code, prompt.title, g.id, 'STRING', prompt.sort_order, TRUE, TRUE, now(), now()
+            FROM krrg_setting_groups g
+            CROSS JOIN (VALUES
+                ('ai_resume_schema', 'DeepSeek. Схема JSON резюме', 10),
+                ('ai_resume_tailor', 'DeepSeek. Адаптация резюме под вакансию', 11),
+                ('ai_resume_parsing', 'DeepSeek. Разбор исходных данных резюме', 12)
+            ) AS prompt(code, title, sort_order)
+            WHERE g.code = 'admin';
+            ]]></sql>
+        <sql><![CDATA[
+            INSERT INTO krrg_setting_values (setting_id, user_id, string_value, created_at, updated_at)
+            SELECT s.id, NULL, prompt.body, now(), now()
+            FROM (VALUES
+                ('ai_resume_schema', 'Объект содержит четыре поля: schemaVersion - целое число, версия схемы (обычно 1); person - объект с данными человека; education - массив записей об образовании; profiles - массив профилей (направлений) с навыками и проектами.Объект person содержит: lastName, firstName, middleName - строки (фамилия, имя, отчество); birthDate - дата рождения строкой в формате ГГГГ-ММ-ДД; gender - строка, строго одно из двух значений: MALE (мужчина) или FEMALE (женщина); citizenship - строка (гражданство).Массив education состоит из объектов, каждый содержит: university - строка (вуз); specialty - строка (специальность); educationType - строка (тип образования, например высшее); startYear и endYear - целые числа (годы начала и окончания).Массив profiles состоит из объектов, каждый содержит: direction - строка (направление, например Backend); grade - строка (грейд, например Junior, Middle, Senior); skills - массив навыков; projects - массив проектов.Каждый объект навыка в skills содержит: name - строка (название навыка); category - строка, строго одно из значений: LANGUAGE (язык программирования), FRAMEWORK (фреймворк), DATABASE (база данных), TOOL (инструмент), METHODOLOGY (методология), SOFT_SKILL (soft skill), OTHER (другое); level - целое число (уровень владения).Каждый объект проекта в projects содержит: organization - строка (организация); position - строка (должность); startDate и endDate - даты строкой в формате ГГГГ-ММ-ДД; description - строка (описание); technologies - массив строк (использованные технологии).Правила заполнения: категории навыков и пол записывай только именами констант из списков выше, а не их русскими подписями; все даты только в формате ГГГГ-ММ-ДД; ничего не выдумывай - если данных нет, ставь null или опускай необязательное поле; если список пуст, оставляй пустой массив; числа записывай без кавычек, строки - в кавычках.Пример готового документа:{"schemaVersion":1,"person":{"lastName":"Иванов","firstName":"Иван","middleName":"Иванович","birthDate":"1995-04-12","gender":"MALE","citizenship":"РФ"},"education":[{"university":"МГУ","specialty":"Прикладная математика","educationType":"высшее","startYear":2013,"endYear":2017}],"profiles":[{"direction":"Backend","grade":"Middle","skills":[{"name":"Java","category":"LANGUAGE","level":4},{"name":"Spring","category":"FRAMEWORK","level":3}],"projects":[{"organization":"ООО Ромашка","position":"Разработчик","startDate":"2020-01-10","endDate":"2022-06-30","description":"Разработка API","technologies":["Java","Spring","PostgreSQL"]}]}]}.'),
+                ('ai_resume_tailor', 'Тебе нужно выделить релевантные навыки соискателя согласно требованиям вакансии/ Можно править формулировки и добавлять скиллы. Требования - максимальная релевантность и соответствие схеме. Правила заполнения: категории навыков и пол записывай только именами констант из списков выше, а не их русскими подписями; все даты только в формате ГГГГ-ММ-ДД; ничего не выдумывай - если данных нет, ставь null или опускай необязательное поле; если список пуст, оставляй пустой массив; числа записывай без кавычек, строки - в кавычках.'),
+                ('ai_resume_parsing', 'Тебе нужно превратить произвольные сведения о человеке и его навыках в JSON-документ без пояснений и блока Markdown.
+')
+            ) AS prompt(code, body)
+            JOIN krrg_settings s ON s.code = prompt.code;
+            ]]></sql>
+        <rollback>
+            <sql><![CDATA[
+                DELETE FROM krrg_settings WHERE code IN ('ai_resume_schema', 'ai_resume_tailor', 'ai_resume_parsing');
+                ]]></sql>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

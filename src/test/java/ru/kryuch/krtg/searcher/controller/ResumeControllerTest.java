@@ -99,7 +99,7 @@ class ResumeControllerTest {
     }
 
     private byte[] generate(String resumeJson, String format, String expectedFilename) throws Exception {
-        MvcResult result = mockMvc.perform(post("/upload/resume")
+        MvcResult result = mockMvc.perform(post("/api/resume")
                         .param("format", format)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(resumeJson))
