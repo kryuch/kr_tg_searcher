@@ -28,4 +28,5 @@ http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.9.xsd">
     <include file="changes/021_employee_education.xml" relativeToChangelogFile="true"/>
     <include file="changes/022_employee_profiles_rebuild.xml" relativeToChangelogFile="true"/>
     <include file="changes/023_ai_resume_prompts.xml" relativeToChangelogFile="true"/>
+    <include file="changes/024_vacancy_status_retry.xml" relativeToChangelogFile="true"/>
 </databaseChangeLog>

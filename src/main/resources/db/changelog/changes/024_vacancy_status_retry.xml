@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                   https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- 1. Создание таблицы истории вакансий -->
+    <changeSet id="019-001-create-vacancy-history" author="Sergey">
+        <preConditions onFail="HALT">
+            <tableExists tableName="krrg_vacancies"/>
+            <not>
+                <tableExists tableName="krrg_vacancy_history"/>
+            </not>
+        </preConditions>
+        <createTable tableName="krrg_vacancy_history">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="vacancy_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="status" type="VARCHAR(16)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP(6)"
+                    defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="updated_at" type="TIMESTAMP(6)"/>
+        </createTable>
+        <rollback>
+            <dropTable tableName="krrg_vacancy_history"/>
+        </rollback>
+    </changeSet>
+
+    <!-- 2. Связь истории с вакансией -->
+    <changeSet id="019-002-vacancy-history-foreign-key" author="Sergey">
+        <addForeignKeyConstraint
+                baseTableName="krrg_vacancy_history"
+                baseColumnNames="vacancy_id"
+                constraintName="fk_vacancy_history__vacancy"
+                referencedTableName="krrg_vacancies"
+                referencedColumnNames="id"/>
+        <rollback>
+            <dropForeignKeyConstraint
+                    baseTableName="krrg_vacancy_history"
+                    constraintName="fk_vacancy_history__vacancy"/>
+        </rollback>
+    </changeSet>
+
+    <!-- 3. Индекс для подсчёта повторных попыток -->
+    <changeSet id="019-003-vacancy-history-index" author="Sergey">
+        <createIndex indexName="idx_vacancy_history__vacancy_status"
+                     tableName="krrg_vacancy_history">
+            <column name="vacancy_id"/>
+            <column name="status"/>
+        </createIndex>
+        <rollback>
+            <dropIndex indexName="idx_vacancy_history__vacancy_status"
+                       tableName="krrg_vacancy_history"/>
+        </rollback>
+    </changeSet>
+
+    <!-- 4. Административные настройки повторного обогащения -->
+    <changeSet id="019-004-insert-vacancy-retry-settings" author="Sergey">
+        <preConditions onFail="HALT">
+            <tableExists tableName="krrg_settings"/>
+            <tableExists tableName="krrg_setting_groups"/>
+            <sqlCheck expectedResult="1">
+                SELECT COUNT(*) FROM krrg_setting_groups WHERE code = 'admin'
+            </sqlCheck>
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM krrg_settings WHERE code IN (
+                                                                  'vacancy.status.checking_period',
+                                                                  'vacancy.status.notupdating_time',
+                                                                  'vacancy.status.retry_count'
+                    )
+            </sqlCheck>
+        </preConditions>
+        <sql><![CDATA[
+            INSERT INTO krrg_settings (
+                code, title, group_id, setting_type, sort_order,
+                is_admin, is_large, created_at, updated_at
+            )
+            SELECT 'vacancy.status.checking_period',
+                   'Период проверки статуса вакансий (cron)',
+                   g.id, 'STRING', 3, TRUE, FALSE, now(), now()
+            FROM krrg_setting_groups g
+            WHERE g.code = 'admin';
+
+            INSERT INTO krrg_settings (
+                code, title, group_id, setting_type, sort_order,
+                is_admin, is_large, created_at, updated_at
+            )
+            SELECT 'vacancy.status.notupdating_time',
+                   'Время до повторного обогащения вакансии (мин.)',
+                   g.id, 'INTEGER', 4, TRUE, FALSE, now(), now()
+            FROM krrg_setting_groups g
+            WHERE g.code = 'admin';
+
+            INSERT INTO krrg_settings (
+                code, title, group_id, setting_type, sort_order,
+                is_admin, is_large, created_at, updated_at
+            )
+            SELECT 'vacancy.status.retry_count',
+                   'Максимальное количество повторных попыток обогащения',
+                   g.id, 'INTEGER', 5, TRUE, FALSE, now(), now()
+            FROM krrg_setting_groups g
+            WHERE g.code = 'admin';
+            ]]></sql>
+        <rollback>
+            <sql><![CDATA[
+                DELETE FROM krrg_setting_values
+                WHERE setting_id IN (
+                    SELECT id FROM krrg_settings WHERE code IN (
+                        'vacancy.status.checking_period',
+                        'vacancy.status.notupdating_time',
+                        'vacancy.status.retry_count'
+                    )
+                );
+                DELETE FROM krrg_settings WHERE code IN (
+                    'vacancy.status.checking_period',
+                    'vacancy.status.notupdating_time',
+                    'vacancy.status.retry_count'
+                );
+            ]]></sql>
+        </rollback>
+
+
+    </changeSet>
+</databaseChangeLog>

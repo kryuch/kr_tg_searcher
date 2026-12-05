@@ -97,7 +97,7 @@ public class SettingAccessService extends AbstractAccessService<Long, SettingVal
     @Transactional
     public SettingDto getAdminByCode(String code) {
         return mapper.fromEntity(
-            repository.findBySettingCode(code).get(0)
+                repository.findBySettingCode(code).get(0)
         );
     }
 
