@@ -35,6 +35,10 @@ public abstract class EmployeeProfileProjectMapper extends EmployeeBaseElementMa
     @Mapping(target = "roleId", source = "role.id")
     public abstract EmployeeProfileProjectDto fromEntity(EmployeeProfileProjectEntity entity);
 
+    @Override
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "profile", ignore = true)
+    @Mapping(target = "role", ignore = true)            // выставляется в afterToEntity
     @Mapping(target = "organisation", expression = "java(getOrg(dto))")
     @Mapping(target = "skills", expression = "java(getSkills(dto.getSkillIds()))")
     public abstract EmployeeProfileProjectEntity toEntity(EmployeeProfileProjectDto dto);
@@ -42,16 +46,17 @@ public abstract class EmployeeProfileProjectMapper extends EmployeeBaseElementMa
     @Override
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "profile", ignore = true)
-    @Mapping(target = "organisation", ignore = true)
-    @Mapping(target = "skills", ignore = true)
-    @Mapping(target = "role", ignore = true)
+    @Mapping(target = "role", ignore = true)            // выставляется в afterToEntity
+    @Mapping(target = "organisation", expression = "java(getOrg(dto))")
+    @Mapping(target = "skills", expression = "java(getSkills(dto.getSkillIds()))")
     public abstract EmployeeProfileProjectEntity mergeToEntity(
         EmployeeProfileProjectDto dto, @MappingTarget EmployeeProfileProjectEntity entity);
 
     @AfterMapping
     protected void afterToEntity(@MappingTarget EmployeeProfileProjectEntity entity, EmployeeProfileProjectDto dto) {
+        Long roleId = dto.getRoleId();
         entity.setRole(
-            developmentRoleRepository.findById(dto.getRoleId()).orElseThrow()
+            roleId == null ? null : developmentRoleRepository.findById(roleId).orElseThrow()
         );
     }
 
@@ -66,7 +71,8 @@ public abstract class EmployeeProfileProjectMapper extends EmployeeBaseElementMa
     }
 
     protected OrganisationEntity getOrg(EmployeeProfileProjectDto dto) {
-        return organisationRepository.findById(dto.getOrganisationId()).orElseThrow();
+        Long organisationId = dto.getOrganisationId();
+        return organisationId == null ? null : organisationRepository.findById(organisationId).orElseThrow();
     }
 
 }

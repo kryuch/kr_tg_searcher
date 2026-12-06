@@ -8,6 +8,7 @@ import ru.kryuch.krtg.searcher.entity.development.DevelopmentSkillEntity;
 import ru.kryuch.krtg.searcher.repository.development.DevelopmentSkillRepository;
 
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -29,7 +30,10 @@ public abstract class EmployeeBaseElementMapper {
             .collect(Collectors.toSet());
     }
 
-    protected Set <DevelopmentSkillEntity> getSkills(Collection <Long> ids) {
-        return developmentSkillRepository.findAllById(ids).stream().collect(Collectors.toSet());
+    protected Set<DevelopmentSkillEntity> getSkills(Collection<Long> ids) {
+        if (CollectionUtils.isEmpty(ids)) {
+            return new HashSet<>();
+        }
+        return new HashSet<>(developmentSkillRepository.findAllById(ids));
     }
 }

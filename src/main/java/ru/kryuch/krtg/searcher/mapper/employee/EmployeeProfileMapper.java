@@ -7,17 +7,16 @@ import org.mapstruct.MappingTarget;
 import org.mapstruct.Named;
 import org.mapstruct.ReportingPolicy;
 import org.springframework.beans.factory.annotation.Autowired;
-import ru.kryuch.krtg.searcher.dto.employee.EmployeeEducationDto;
+import org.springframework.util.CollectionUtils;
 import ru.kryuch.krtg.searcher.dto.employee.EmployeeProfileDto;
 import ru.kryuch.krtg.searcher.entity.development.DevelopmentGradeEntity;
-import ru.kryuch.krtg.searcher.entity.development.DevelopmentSkillEntity;
-import ru.kryuch.krtg.searcher.entity.employee.EmployeeEducationEntity;
 import ru.kryuch.krtg.searcher.entity.employee.EmployeeProfileEntity;
 import ru.kryuch.krtg.searcher.mapper.TMapper;
 import ru.kryuch.krtg.searcher.repository.development.DevelopmentGradeRepository;
 import ru.kryuch.krtg.searcher.repository.development.DevelopmentSpecializationRepository;
 
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -42,6 +41,7 @@ public abstract class EmployeeProfileMapper extends EmployeeBaseElementMapper im
     @Override
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "employee", ignore = true)
+    @Mapping(target = "projects", ignore = true)        // синхронизируются в EmployeeHelper
     @Mapping(target = "skills", expression = "java(getSkills(dto.getSkillIds()))")
     @Mapping(target = "grades", expression = "java(getGrades(dto))")
     public abstract EmployeeProfileEntity toEntity(EmployeeProfileDto dto);
@@ -49,8 +49,9 @@ public abstract class EmployeeProfileMapper extends EmployeeBaseElementMapper im
     @Override
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "employee", ignore = true)
-    @Mapping(target = "grades", ignore = true)
+    @Mapping(target = "projects", ignore = true)        // синхронизируются в EmployeeHelper
     @Mapping(target = "skills", expression = "java(getSkills(dto.getSkillIds()))")
+    @Mapping(target = "grades", expression = "java(getGrades(dto))")
     public abstract EmployeeProfileEntity mergeToEntity(EmployeeProfileDto dto, @MappingTarget EmployeeProfileEntity entity);
 
     @Named("gradeIds")
@@ -63,14 +64,20 @@ public abstract class EmployeeProfileMapper extends EmployeeBaseElementMapper im
             .collect(Collectors.toSet());
     }
 
-    protected Set <DevelopmentGradeEntity> getGrades(EmployeeProfileDto dto) {
-        return developmentGradeRepository.findAllById(dto.getGradeIds()).stream().collect(Collectors.toSet());
+    protected Set<DevelopmentGradeEntity> getGrades(EmployeeProfileDto dto) {
+        if (CollectionUtils.isEmpty(dto.getGradeIds())) {
+            return new HashSet<>();
+        }
+        return new HashSet<>(developmentGradeRepository.findAllById(dto.getGradeIds()));
     }
 
     @AfterMapping
     protected void afterToEntity(@MappingTarget EmployeeProfileEntity entity, EmployeeProfileDto dto) {
+        Long specializationId = dto.getDevelopmentSpecializationId();
         entity.setDevelopmentSpecialization(
-            developmentSpecializationRepository.findById(dto.getDevelopmentSpecializationId()).orElseThrow()
+            specializationId == null
+                ? null
+                : developmentSpecializationRepository.findById(specializationId).orElseThrow()
         );
     }
 }
