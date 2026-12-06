@@ -18,7 +18,7 @@ import ru.kryuch.krtg.searcher.mapper.EmployeeMapper;
 import ru.kryuch.krtg.searcher.mapper.employee.EmployeeEducationMapper;
 import ru.kryuch.krtg.searcher.mapper.employee.EmployeeProfileMapper;
 import ru.kryuch.krtg.searcher.mapper.employee.EmployeeProfileProjectMapper;
-import ru.kryuch.krtg.searcher.repository.employee.EmployeeRepository;
+import ru.kryuch.krtg.searcher.repository.EmployeeRepository;
 import ru.kryuch.krtg.searcher.repository.location.LocationCityRepository;
 import ru.kryuch.krtg.searcher.repository.location.LocationLanguageRepository;
 import ru.kryuch.krtg.searcher.repository.location.LocationStateRepository;

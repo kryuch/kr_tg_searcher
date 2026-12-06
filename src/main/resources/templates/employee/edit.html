@@ -82,7 +82,7 @@
 
                     <div id="tab-profiles">
                         <div class="profile-toolbar">
-                            <button type="button" id="add-profile" class="save">Добавить профиль</button>
+                            <button type="button" id="add-profile" class="button save">Добавить профиль</button>
                         </div>
                         <div id="profile-tabs">
                             <ul></ul>
@@ -91,7 +91,7 @@
 
                     <div id="tab-languages">
                         <div class="profile-toolbar">
-                            <button type="button" id="add-language" class="save">Добавить язык</button>
+                            <button type="button" id="add-language" class="button save">Добавить язык</button>
                         </div>
                         <table class="list language-table">
                             <thead>
@@ -107,7 +107,7 @@
 
                     <div id="tab-education">
                         <div class="profile-toolbar">
-                            <button type="button" id="add-education" class="save">Добавить образование</button>
+                            <button type="button" id="add-education" class="button save">Добавить образование</button>
                         </div>
                         <table class="list education-table" id="education-table"></table>
                     </div>
@@ -117,7 +117,7 @@
         </div>
 
         <br/>
-        <button class="save" type="submit">Сохранить</button>
+        <button class="save" type="button submit">Сохранить</button>
 
         <template id="skill-options-template">
             <option th:each="s : ${skills}"
@@ -139,7 +139,7 @@
                                     th:text="${u.name}">Университет
                             </option>
                         </select>
-                        <button type="button" class="add-dictionary" data-dict="university">Добавить</button>
+                        <button type="button" class="button add-dictionary" data-dict="university">Добавить</button>
                     </div>
                 </td>
                 <td class="edu-label">Специальность</td>
@@ -152,11 +152,11 @@
                                     th:text="${s.name}">Специальность
                             </option>
                         </select>
-                        <button type="button" class="add-dictionary" data-dict="speciality">Добавить</button>
+                        <button type="button" class="button add-dictionary" data-dict="speciality">Добавить</button>
                     </div>
                 </td>
                 <td rowspan="3" class="edu-remove">
-                    <button type="button" class="remove-education">Удалить</button>
+                    <button type="button" class="button remove-education">Удалить</button>
                 </td>
             </tr>
             <tr>
@@ -214,7 +214,7 @@
                     </select>
                 </td>
                 <td>
-                    <button type="button" class="remove-language">Удалить</button>
+                    <button type="button" class="button remove-language">Удалить</button>
                 </td>
             </tr>
         </template>
@@ -229,7 +229,7 @@
                 <label>Направление</label>
                 <div class="with-button">
                     <select class="specialization-select" name="profiles[__P__].developmentSpecializationId"></select>
-                    <button type="button" class="add-dictionary" data-dict="specialization">Добавить</button>
+                    <button type="button" class="button add-dictionary" data-dict="specialization">Добавить</button>
                 </div>
 
                 <label>Ставка в час</label>
@@ -241,7 +241,7 @@
                         <select class="skills-select" id="skills-__P__" name="profiles[__P__].skillIds"
                                 multiple="multiple"></select>
                     </div>
-                    <button type="button" class="add-dictionary" data-dict="skill">Добавить</button>
+                    <button type="button" class="button add-dictionary" data-dict="skill">Добавить</button>
                 </div>
 
                 <label>Грейды</label>
@@ -252,7 +252,7 @@
             </div>
 
             <div class="project-toolbar">
-                <button type="button" class="add-project save">Добавить проект</button>
+                <button type="button" class="button add-project save">Добавить проект</button>
             </div>
 
             <div class="projects-tabs">
@@ -292,13 +292,13 @@
             <label>Организация</label>
             <div class="with-button">
                 <select class="organisation-select" name="profiles[__P__].projects[__R__].organisationId"></select>
-                <button type="button" class="add-dictionary" data-dict="organisation">Добавить</button>
+                <button type="button" class="button add-dictionary" data-dict="organisation">Добавить</button>
             </div>
 
             <label>Роль</label>
             <div class="with-button">
                 <select class="role-select" name="profiles[__P__].projects[__R__].roleId"></select>
-                <button type="button" class="add-dictionary" data-dict="role">Добавить</button>
+                <button type="button" class="button add-dictionary" data-dict="role">Добавить</button>
             </div>
 
             <label>Начало</label>
@@ -314,7 +314,7 @@
                             name="profiles[__P__].projects[__R__].skillIds"
                             multiple="multiple"></select>
                 </div>
-                <button type="button" class="add-dictionary" data-dict="skill">Добавить</button>
+                <button type="button" class="button add-dictionary" data-dict="skill">Добавить</button>
             </div>
 
             <label>Описание</label>
@@ -333,8 +333,8 @@
         <label class="dict-l2"></label>
         <input type="text" class="dict-f2"/>
         <div class="dialog-buttons">
-            <button type="button" class="dict-create save">Создать</button>
-            <button type="button" class="dict-cancel">Отмена</button>
+            <button type="button" class="button dict-create save">Создать</button>
+            <button type="button" class="button dict-cancel">Отмена</button>
         </div>
     </div>
 </div>

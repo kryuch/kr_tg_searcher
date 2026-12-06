@@ -15,7 +15,7 @@ import java.util.Comparator;
 import java.util.List;
 
 @Controller
-@RequestMapping("/development/Skills")
+@RequestMapping("/development/skills")
 public class DevelopmentSkillController extends TBaseController<DevelopmentSkillService> {
 
     public DevelopmentSkillController(final DevelopmentSkillService service) {
