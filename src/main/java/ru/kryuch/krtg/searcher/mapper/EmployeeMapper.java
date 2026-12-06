@@ -27,8 +27,8 @@ import java.util.List;
 public abstract class EmployeeMapper implements TMapper<EmployeeEntity, EmployeeDto> {
 
     @Override
-    @Mapping(target = "gender", expression = "java(entity.getIsMale() == null ? null : (entity.getIsMale() ? \"Мужской\" : \"Женский\"))")
-    @Mapping(target = "isMale", source = "isMale")
+    @Mapping(target = "gender", ignore = true)          // вычисляется в @AfterMapping
+    @Mapping(target = "isMale", source = "isMale")      // Boolean -> boolean
     @Mapping(target = "citizenshipId", source = "citizenship.id")
     @Mapping(target = "cityId", source = "city.id")
     @Mapping(target = "stateId", source = "city.state.id")
@@ -36,6 +36,7 @@ public abstract class EmployeeMapper implements TMapper<EmployeeEntity, Employee
     @Mapping(target = "languages", source = "languages", qualifiedByName = "languagesToDto")
     public abstract EmployeeDto fromEntity(EmployeeEntity entity);
 
+    // contacts, languages, profiles и educations собирает и синхронизирует EmployeeHelper
     @Override
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "createdAt", ignore = true)
@@ -45,6 +46,8 @@ public abstract class EmployeeMapper implements TMapper<EmployeeEntity, Employee
     @Mapping(target = "city", ignore = true)
     @Mapping(target = "contacts", ignore = true)
     @Mapping(target = "languages", ignore = true)
+    @Mapping(target = "profiles", ignore = true)
+    @Mapping(target = "educations", ignore = true)
     public abstract EmployeeEntity toEntity(EmployeeDto dto);
 
     @Override
@@ -56,6 +59,8 @@ public abstract class EmployeeMapper implements TMapper<EmployeeEntity, Employee
     @Mapping(target = "city", ignore = true)
     @Mapping(target = "contacts", ignore = true)
     @Mapping(target = "languages", ignore = true)
+    @Mapping(target = "profiles", ignore = true)
+    @Mapping(target = "educations", ignore = true)
     public abstract EmployeeEntity mergeToEntity(EmployeeDto dto, @MappingTarget EmployeeEntity entity);
 
     // ==================== Вспомогательные методы ====================

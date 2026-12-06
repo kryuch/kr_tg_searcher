@@ -349,6 +349,89 @@ class EmployeeProfileMapperTest {
         void shouldReturnNull_whenDtoIsNull() {
             assertThat(mapper.toEntity(null)).isNull();
         }
+
+        // --- ToEntity ---
+        @Test
+        void shouldNotMapProjects_theyAreSyncedInHelper() {
+            EmployeeProfileProjectDto projectDto = new EmployeeProfileProjectDto();
+            projectDto.setId(PROJECT_ID);
+            dto.setProjects(List.of(projectDto));
+
+            EmployeeProfileEntity result = mapper.toEntity(dto);
+
+            assertThat(result.getProjects()).isNull();
+            verify(employeeProfileProjectMapper, never()).toEntity(any(EmployeeProfileProjectDto.class));
+        }
+
+        @Test
+        void shouldSetNullSpecialization_whenSpecializationIdIsNull() {
+            dto.setDevelopmentSpecializationId(null);
+
+            assertThat(mapper.toEntity(dto).getDevelopmentSpecialization()).isNull();
+            verify(developmentSpecializationRepository, never()).findById(anyLong());
+        }
+
+        @Test
+        void shouldReturnEmptySkillsAndGrades_whenIdsAreNull() {
+            dto.setSkillIds(null);
+            dto.setGradeIds(null);
+
+            EmployeeProfileEntity result = mapper.toEntity(dto);
+
+            assertThat(result.getSkills()).isEmpty();
+            assertThat(result.getGrades()).isEmpty();
+            verify(developmentSkillRepository, never()).findAllById(anyCollection());
+            verify(developmentGradeRepository, never()).findAllById(anyCollection());
+        }
+
+        // --- MergeToEntity ---
+        @Test
+        void shouldOverwriteGradesFromRepository() {
+            when(developmentGradeRepository.findAllById(eq(Set.of(GRADE_SENIOR_ID))))
+                .thenReturn(List.of(gradeSenior));
+            EmployeeProfileEntity existing = createFullEntity(); // Senior + Lead
+
+            mapper.mergeToEntity(dto, existing);
+
+            assertThat(existing.getGrades())
+                .extracting(DevelopmentGradeEntity::getId)
+                .containsExactly(GRADE_SENIOR_ID);
+        }
+
+        @Test
+        void shouldNotTouchProjects() {
+            EmployeeProfileEntity existing = createFullEntity();
+            Set<EmployeeProfileProjectEntity> original = existing.getProjects();
+            EmployeeProfileProjectDto projectDto = new EmployeeProfileProjectDto();
+            projectDto.setId(777L);
+            dto.setProjects(List.of(projectDto));
+
+            mapper.mergeToEntity(dto, existing);
+
+            assertThat(existing.getProjects()).isSameAs(original);
+            verify(employeeProfileProjectMapper, never()).toEntity(any(EmployeeProfileProjectDto.class));
+        }
+
+        @Test
+        void shouldKeepProjects_whenDtoProjectsAreNull() {
+            EmployeeProfileEntity existing = createFullEntity();
+            Set<EmployeeProfileProjectEntity> original = existing.getProjects();
+            dto.setProjects(null);
+
+            mapper.mergeToEntity(dto, existing);
+
+            assertThat(existing.getProjects()).isSameAs(original);
+        }
+
+        @Test
+        void shouldClearSpecialization_whenSpecializationIdIsNull() {
+            dto.setDevelopmentSpecializationId(null);
+            EmployeeProfileEntity existing = createFullEntity();
+
+            mapper.mergeToEntity(dto, existing);
+
+            assertThat(existing.getDevelopmentSpecialization()).isNull();
+        }
     }
 
     // =====================================================================
