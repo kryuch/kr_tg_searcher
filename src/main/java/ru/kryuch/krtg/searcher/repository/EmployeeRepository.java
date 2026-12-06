@@ -1,4 +1,4 @@
-package ru.kryuch.krtg.searcher.repository.employee;
+package ru.kryuch.krtg.searcher.repository;
 
 import java.util.List;
 
