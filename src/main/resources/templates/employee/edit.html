@@ -6,7 +6,7 @@
     <link th:href="@{/css/employee.css}" rel="stylesheet"/>
 
     <form action="#" th:action="@{/employees/save}" th:object="${employee}" method="post"
-          class="edit-form form-horizontal">
+          class="edit-form form-horizontal employeeform">
 
         <div class="employee-layout">
 
@@ -318,10 +318,10 @@
             </div>
 
             <label>Описание</label>
-            <textarea rows="4" name="profiles[__P__].projects[__R__].description"></textarea>
+            <textarea class="description" rows="10" name="profiles[__P__].projects[__R__].description"></textarea>
 
             <label>Прогресс</label>
-            <input type="text" name="profiles[__P__].projects[__R__].progress"/>
+            <textarea class="result" rows="5" name="profiles[__P__].projects[__R__].progress"></textarea>
         </script>
 
     </form>
