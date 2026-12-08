@@ -23,7 +23,7 @@ import ru.kryuch.krtg.searcher.entity.EmployeeEntity;
 import ru.kryuch.krtg.searcher.helper.EmployeeHelper;
 import ru.kryuch.krtg.searcher.mapper.EmployeeMapper;
 import ru.kryuch.krtg.searcher.mapper.employee.EmployeeResumeMapper;
-import ru.kryuch.krtg.searcher.repository.employee.EmployeeRepository;
+import ru.kryuch.krtg.searcher.repository.EmployeeRepository;
 import ru.kryuch.krtg.searcher.dto.employee.EmployeeFilterForVacancyDto;
 import ru.kryuch.krtg.searcher.service.employee.EmployeeDevelopmentService;
 import ru.kryuch.krtg.searcher.service.employee.EmployeeEducationService;

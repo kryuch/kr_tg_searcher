@@ -35,6 +35,6 @@ public class OrganisationController extends TBaseController<OrganisationService>
     @PostMapping("/add")
     @ResponseBody
     public void addValue(@RequestParam String name, @RequestParam String description) {
-     //   service.add(name, description);
+        service.add(name, description);
     }
 }
