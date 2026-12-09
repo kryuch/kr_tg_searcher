@@ -9,6 +9,7 @@ import org.springframework.data.jpa.repository.Query;
 import ru.kryuch.krtg.searcher.entity.VacancyEntity;
 import ru.kryuch.krtg.searcher.type.vacancy.VacancyStatus;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -28,4 +29,9 @@ public interface VacancyRepository extends JpaRepository<VacancyEntity, Long> {
 
     @EntityGraph(attributePaths = {"source", "ownerOrganisation", "category", "grades"})
     Optional<VacancyEntity> findWithDetailsById(Long id);
+
+  List<VacancyEntity> findAllByStatusAndUpdatedAtBefore(
+          VacancyStatus status,
+          LocalDateTime updatedAt
+  );
 }
