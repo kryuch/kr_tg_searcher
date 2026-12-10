@@ -6,7 +6,7 @@
 
     <!-- 1. Создание таблицы истории вакансий -->
     <changeSet id="019-001-create-vacancy-history" author="Sergey">
-        <preConditions onFail="HALT">
+        <preConditions onFail="MARK_RAN">
             <tableExists tableName="krrg_vacancies"/>
             <not>
                 <tableExists tableName="krrg_vacancy_history"/>
