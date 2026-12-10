@@ -46,7 +46,7 @@ public class SecurityConfig {
     public SecurityFilterChain apiFilterChain(HttpSecurity http) throws Exception {
 
         http
-            .securityMatcher("/api/**", "/skillstaf/request")
+            .securityMatcher("/api/**")
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/init", "/api/auth/login").permitAll()
                 .anyRequest().authenticated()

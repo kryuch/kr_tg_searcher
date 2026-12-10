@@ -36,6 +36,11 @@ public class SkillstaffMailJob {
 
     @EventListener(ApplicationReadyEvent.class)
     public void start() {
+        if (!mailClient.isConfigured()) {
+            log.warn("SkillstaffMailJob: mail credentials are not configured");
+            return;
+        }
+
         running = true;
         worker = new Thread(this::listen, "skillstaff-mail");
         worker.setDaemon(true);

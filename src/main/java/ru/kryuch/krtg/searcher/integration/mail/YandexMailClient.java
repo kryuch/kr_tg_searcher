@@ -15,13 +15,16 @@ import java.util.Properties;
 @Component
 public class YandexMailClient {
 
-    @Value("${skillstaff.mail.host:imap.yandex.ru}")
+    @Value("${skillstaff.mail.host}")
     private String host;
 
-    @Value("${skillstaff.mail.username:}")
+    @Value("${skillstaff.mail.port}")
+    private int port;
+
+    @Value("${skillstaff.mail.username}")
     private String username;
 
-    @Value("${skillstaff.mail.password:}")
+    @Value("${skillstaff.mail.password}")
     private String password;
 
     public Store connect() throws MessagingException {
@@ -29,7 +32,7 @@ public class YandexMailClient {
         Properties properties = new Properties();
 
         properties.put("mail.imaps.host", host);
-        properties.put("mail.imaps.port", "993");
+        properties.put("mail.imaps.port", String.valueOf(port));
         properties.put("mail.imaps.ssl.enable", "true");
         properties.put("mail.imaps.ssl.checkserveridentity", "true");
 
@@ -37,7 +40,7 @@ public class YandexMailClient {
 
         Store store = session.getStore("imaps");
 
-        store.connect(host, 993, username, password);
+        store.connect(host, port, username, password);
 
         return store;
     }
@@ -64,5 +67,10 @@ public class YandexMailClient {
         }
 
         return null;
+    }
+
+    public boolean isConfigured() {
+        return username != null && !username.isBlank()
+                && password != null && !password.isBlank();
     }
 }

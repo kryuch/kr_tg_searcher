@@ -11,10 +11,10 @@ public class SkillstaffRequestClient {
 
     private final RestClient restClient;
 
-    @Value("${skillstaff.request.url:http://localhost:8080/skillstaf/request}")
+    @Value("${skillstaff.request.url}")
     private String url;
 
-    @Value("${skillstaff.request.token:}")
+    @Value("${skillstaff.request.token}")
     private String token;
 
     public SkillstaffRequestClient(RestClient.Builder builder) {

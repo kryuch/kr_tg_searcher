@@ -94,3 +94,12 @@ skillstaff:
   import:
     enabled: true
     delay-ms: 60000
+  mail:
+    enabled: ${SKILLSTAFF_MAIL_ENABLED:false}
+    host: ${SKILLSTAFF_MAIL_HOST:imap.yandex.ru}
+    port: ${SKILLSTAFF_MAIL_PORT:993}
+    username: ${SKILLSTAFF_MAIL_USERNAME:}
+    password: ${SKILLSTAFF_MAIL_PASSWORD:}
+  request:
+    url: ${SKILLSTAFF_REQUEST_URL:http://localhost:8080/api/vacancy/skillstaf/request}
+    token: ${SKILLSTAFF_REQUEST_TOKEN:}
