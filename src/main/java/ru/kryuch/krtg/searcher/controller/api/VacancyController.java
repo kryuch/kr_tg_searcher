@@ -38,4 +38,11 @@ public class VacancyController {
         log.info("VacancyController::enrich (id={}, dtp={})", id, dto.toLogString());
         return vacancyService.enrich(dto, id);
     }
+
+    @PostMapping("/skillstaf/request")
+    public void request(@RequestBody VacancySkillstaffRequestDto dto) {
+
+        log.info("VacancyController::request (externalId={})",
+                dto.getExternalId());
+    }
 }
