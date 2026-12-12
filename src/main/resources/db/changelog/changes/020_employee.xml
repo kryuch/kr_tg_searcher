@@ -18,7 +18,7 @@
                 education_type_id BIGINT,
                 specialty_id BIGINT,
                 start_year INTEGER,
-                end_year INTEGER
+                end_year INTEGER,
 
                 CONSTRAINT fk_employee_education_university
                 FOREIGN KEY (university_id)
