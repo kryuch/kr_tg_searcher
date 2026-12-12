@@ -1681,6 +1681,11 @@ a.itemsbutton {
     width: 256px;
 }
 
+.dictionary-dialog textarea {
+    width: 100%;
+    box-sizing: border-box;
+}
+
 .dictionary-dialog button.button {
     color: #fff;
     font-size: 11pt;

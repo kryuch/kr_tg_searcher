@@ -36,4 +36,11 @@ public class DevelopmentSkillController extends TBaseController<DevelopmentSkill
     public void addValue(@RequestParam String code, @RequestParam String name) {
             service.add(code, name);
     }
+
+    @PostMapping("/add/values")
+    @ResponseBody
+    public void addValues(@RequestParam String values) {
+        service.add(values);
+    }
+
 }

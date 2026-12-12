@@ -9,7 +9,10 @@
         speciality: {url: "/education/speciality", select: ".speciality-select", title: "Новая специальность", fields: CODE_NAME},
         specialization: {url: "/development/specializations", select: ".specialization-select", title: "Новое направление", fields: CODE_NAME},
         role: {url: "/development/roles", select: ".role-select", title: "Новая роль", fields: CODE_NAME},
-        skill: {url: "/development/skills", select: ".skills-select", title: "Новый навык", fields: CODE_NAME, multi: true},
+        skill: {
+            url: "/development/skills", select: ".skills-select", title: "Новый навык", fields: CODE_NAME, multi: true,
+            bulkTitle: "Добавить несколько навыков"
+        },
         organisation: {
             url: "/organisations", select: ".organisation-select", title: "Новая организация",
             fields: [
@@ -29,7 +32,8 @@
         texts: {placeholder: 'Навыки', search: 'Навыки'}
     };
 
-    // pick = {$el, id}: селект, в котором нужно выбрать только что созданную запись
+    // pick = {$el, id, exact}: селект, в котором нужно выбрать только что созданную запись (id)
+    // или точный набор записей (exact: массив id, прежний выбор отбрасывается)
     function fillOptions($selects, items, multi, pick) {
         $selects.each(function () {
             var $s = $(this);
@@ -37,8 +41,12 @@
             if (multi) {
                 current = current || [];
             }
-            if (pick && pick.id && pick.$el && pick.$el[0] === this) {
-                current = multi ? current.concat(String(pick.id)) : String(pick.id);
+            if (pick && pick.$el && pick.$el[0] === this) {
+                if (pick.exact) {
+                    current = pick.exact.map(String);
+                } else if (pick.id) {
+                    current = multi ? current.concat(String(pick.id)) : String(pick.id);
+                }
             }
             $s.empty();
             if (!multi) {
@@ -75,17 +83,26 @@
         });
     };
 
-    function reloadDictionary(key, newId, newName) {
+    // exactNames: если передан, в целевом селекте выбираются ровно записи с этими названиями
+    function reloadDictionary(key, newId, newName, exactNames) {
         var cfg = dictionaries[key];
         return $.ajax({url: cfg.url + "/values", dataType: "json", cache: false})
             .done(function (items) {
                 optionsCache[key] = items;
                 var id = newId;
-                if (!id) {
+                if (!id && newName) {
                     var found = items.filter(function (i) { return i.name === newName; })[0];
                     id = found && found.id;
                 }
-                fillOptions($(cfg.select), items, cfg.multi, {$el: $dictTarget, id: id});
+                var exact = null;
+                if (exactNames && $dictTarget) {
+                    var wanted = {};
+                    exactNames.forEach(function (n) { wanted[n.toLowerCase()] = true; });
+                    exact = items
+                        .filter(function (i) { return wanted[$.trim(String(i.name)).toLowerCase()]; })
+                        .map(function (i) { return i.id; });
+                }
+                fillOptions($(cfg.select), items, cfg.multi, {$el: $dictTarget, id: id, exact: exact});
             });
     }
 
@@ -137,6 +154,56 @@
                 reloadDictionary(key, $.isNumeric(newId) ? newId : null, data.name);
             })
             .fail(function () { alert("Не удалось создать запись"); });
+    });
+
+    // ----- «Добавить несколько» -----
+    // разбирает текст по запятым, точкам с запятой и переводам строк, убирает пустые и дубли
+    function parseNames(text) {
+        var seen = {}, out = [];
+        text.split(/[,;\r\n]+/).forEach(function (s) {
+            var n = $.trim(s), k = n.toLowerCase();
+            if (n && !seen[k]) {
+                seen[k] = true;
+                out.push(n);
+            }
+        });
+        return out;
+    }
+
+    $(document).on("click", ".add-dictionary-bulk", function () {
+        currentDict = $(this).data("dict");
+        $dictTarget = $(this).closest(".with-button").find("select").first();
+        var selected = $dictTarget.find("option:selected").map(function () {
+            return $.trim($(this).text());
+        }).get();
+        $("#bulk-dialog .bulk-title").text(dictionaries[currentDict].bulkTitle);
+        $("#bulk-dialog .bulk-text").val(selected.join(", "));
+        Fancybox.show([{src: "#bulk-dialog", type: "inline"}]);
+    });
+
+    $(document).on("click", ".bulk-cancel", function () {
+        Fancybox.close();
+    });
+
+    $(document).on("click", ".bulk-ok", function () {
+        var names = parseNames($("#bulk-dialog .bulk-text").val());
+        var key = currentDict;
+        Fancybox.close();
+
+        if (!names.length) { // поле очистили: просто снимаем выбор, на сервер ничего не шлём
+            $dictTarget.val([]).multiselect("reload");
+            return;
+        }
+        $.ajax({
+            url: dictionaries[key].url + "/add/values",
+            method: "POST",
+            data: {values: names.join(",")},
+            beforeSend: function (xhr) {
+                xhr.setRequestHeader(csrfHeader, csrfToken);
+            }
+        })
+            .done(function () { reloadDictionary(key, null, null, names); })
+            .fail(function () { alert("Не удалось добавить значения"); });
     });
 })(jQuery);
 
@@ -351,6 +418,7 @@ jQuery(function ($) {
         reindexEducations();
     });
 });
+
 // ===== Сохранение формы и восстановление (режим debug: переживает перезапуск) =====
 // Должен идти последним: использует функции, которые выставили блоки выше.
 jQuery(function ($) {
