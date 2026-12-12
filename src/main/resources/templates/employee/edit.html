@@ -242,6 +242,7 @@
                                 multiple="multiple"></select>
                     </div>
                     <button type="button" class="button add-dictionary" data-dict="skill">Добавить</button>
+                    <button type="button" class="add-dictionary-bulk" data-dict="skill">Добавить несколько</button>
                 </div>
 
                 <label>Грейды</label>
@@ -258,6 +259,7 @@
             <div class="projects-tabs">
                 <ul></ul>
             </div>
+
         </script>
 
         <template id="organisation-options-template">
@@ -315,6 +317,7 @@
                             multiple="multiple"></select>
                 </div>
                 <button type="button" class="button add-dictionary" data-dict="skill">Добавить</button>
+                <button type="button" class="add-dictionary-bulk" data-dict="skill">Добавить несколько</button>
             </div>
 
             <label>Описание</label>
@@ -335,6 +338,16 @@
         <div class="dialog-buttons">
             <button type="button" class="button dict-create save">Создать</button>
             <button type="button" class="button dict-cancel">Отмена</button>
+        </div>
+    </div>
+
+    <div id="bulk-dialog" class="dictionary-dialog" style="display:none">
+        <h3 class="bulk-title"></h3>
+        <label>Список</label>
+        <textarea class="bulk-text" rows="8"></textarea>
+        <div class="dialog-buttons">
+            <button type="button" class="bulk-ok save">ОК</button>
+            <button type="button" class="bulk-cancel">Отмена</button>
         </div>
     </div>
 </div>
