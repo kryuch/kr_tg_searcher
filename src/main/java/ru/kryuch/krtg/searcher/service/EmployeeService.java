@@ -2,6 +2,9 @@ package ru.kryuch.krtg.searcher.service;
 
 import java.util.List;
 
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,6 +31,7 @@ import ru.kryuch.krtg.searcher.dto.employee.EmployeeFilterForVacancyDto;
 import ru.kryuch.krtg.searcher.service.employee.EmployeeDevelopmentService;
 import ru.kryuch.krtg.searcher.service.employee.EmployeeEducationService;
 import ru.kryuch.krtg.searcher.service.employee.EmployeeLocationService;
+import ru.kryuch.krtg.searcher.specification.EmployeeSpecification;
 
 @Service
 @Transactional(readOnly = true)
@@ -54,7 +58,19 @@ public class EmployeeService extends AbstractService<Long, EmployeeEntity, Emplo
 
     public List<Long> getResumeIdsByFilter(EmployeeFilterForVacancyDto filter) {
         log.info("EmployeeService::getResumeIdsByFilter (filter={}", filter);
-        return null;
+
+        if (filter == null || filter.getMaxCount() <= 0) {
+            return List.of();            
+        }
+
+
+        Specification<EmployeeEntity> spec = EmployeeSpecification.byFilter(filter);
+        Pageable pageable = PageRequest.of(0, filter.getMaxCount());
+
+        return repository.findAll(spec, pageable)
+            .stream()
+            .map(EmployeeEntity::getId)
+            .toList();
     }
 
     @Transactional
