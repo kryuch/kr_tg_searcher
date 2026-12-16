@@ -64,8 +64,8 @@ public class VacancyEntity extends TimestampedEntity {
     @JoinColumn(name = "source_id", nullable = false)
     private VacancySourceEntity source;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "owner_organisation_id", nullable = false)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "owner_organisation_id")
     private OrganisationEntity ownerOrganisation;
 
     @ManyToOne(fetch = FetchType.LAZY)

@@ -47,12 +47,12 @@ public class VacanciesController extends BaseController {
 
     @GetMapping("/{id}")
     public String details(@PathVariable Long id, Model model, RedirectAttributes redirectAttributes) {
-        try {
+    //    try {
             model.addAttribute("vacancy", vacancyService.getById(id));
-        } catch (EntityNotFoundException e) {
-            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
-            return "redirect:/vacancies/";
-        }
+     //   } catch (EntityNotFoundException e) {
+        //    redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+        //    return "redirect:/vacancies/";
+       // }
         return renderer("vacancy/detail", model);
     }
 
