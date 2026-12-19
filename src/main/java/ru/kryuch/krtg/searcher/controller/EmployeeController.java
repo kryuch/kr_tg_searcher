@@ -3,34 +3,44 @@ package ru.kryuch.krtg.searcher.controller;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import ru.kryuch.krtg.searcher.controller.base.TBaseController;
 import ru.kryuch.krtg.searcher.dto.EmployeeDto;
 import ru.kryuch.krtg.searcher.dto.employee.EmployeeProfileDto;
+import ru.kryuch.krtg.searcher.dto.employee.EmployeeResumeDto;
 import ru.kryuch.krtg.searcher.dto.location.LocationStateDto;
+import ru.kryuch.krtg.searcher.dto.resume.ResumeDocument;
+import ru.kryuch.krtg.searcher.exception.UnsupportedFormatException;
+import ru.kryuch.krtg.searcher.service.DocumentGeneratorService;
 import ru.kryuch.krtg.searcher.service.EmployeeService;
+import ru.kryuch.krtg.searcher.service.employee.EmployeeResumeBuilderService;
+import ru.kryuch.krtg.searcher.type.DocumentFormat;
+import ru.kryuch.krtg.searcher.util.generator.GeneratedDocument;
 
+import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.NoSuchElementException;
 
 @Controller
 @Slf4j
 @RequestMapping("/employees")
 public class EmployeeController extends TBaseController<EmployeeService> {
-
     private final ObjectMapper objectMapper;
+    private final DocumentGeneratorService documentGeneratorService;
+    private final EmployeeResumeBuilderService employeeResumeBuilderService;
 
-    public EmployeeController(final EmployeeService service, final ObjectMapper objectMapper) {
+    public EmployeeController(final EmployeeService service, final ObjectMapper objectMapper, DocumentGeneratorService documentGeneratorService, EmployeeResumeBuilderService employeeResumeBuilderService) {
         super(service, "employee");
         this.objectMapper = objectMapper;
+        this.documentGeneratorService = documentGeneratorService;
+        this.employeeResumeBuilderService = employeeResumeBuilderService;
     }
 
     private static final String DEFAULT_COUNTRY_CODE = "RU";
@@ -88,6 +98,58 @@ public class EmployeeController extends TBaseController<EmployeeService> {
             redirectAttributes.addFlashAttribute("errorMessage", "Не удалось сохранить: " + e.getMessage());
             return "redirect:/employees/add";
         }
+    }
+
+
+    @PostMapping("/import")
+    public String importResume(@RequestParam(defaultValue = "") String text,
+                               RedirectAttributes redirectAttributes) {
+        if (text.isBlank()) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Введите текст резюме");
+            return "redirect:/employees/";
+        }
+
+        try {
+            EmployeeResumeDto resume = employeeResumeBuilderService.parseResume(text.strip());
+            EmployeeDto saved = service.save(resume);
+            if (saved == null) {
+                redirectAttributes.addFlashAttribute("errorMessage",
+                    "Резюме разобрано, но сохранение сотрудников из резюме пока недоступно");
+            } else {
+                redirectAttributes.addFlashAttribute("successMessage", "Сотрудник сохранён");
+            }
+        } catch (RuntimeException e) {
+            log.error("Не удалось импортировать резюме", e);
+            redirectAttributes.addFlashAttribute("errorMessage",
+                "Не удалось импортировать резюме. Проверьте подключение к DeepSeek и повторите попытку");
+        }
+        return "redirect:/employees/";
+    }
+
+    @GetMapping("/{employeeId}/export")
+    public ResponseEntity<byte[]> exportResume(@PathVariable("employeeId") long employeeId,
+                                               @RequestParam(defaultValue = "pdf") String format) {
+        DocumentFormat documentFormat;
+        EmployeeResumeDto resumeDto;
+        try {
+            documentFormat = DocumentFormat.from(format);
+            resumeDto = service.getResume(employeeId);
+        } catch (NoSuchElementException e) {
+            return ResponseEntity.notFound().build();
+        } catch (UnsupportedFormatException e) {
+            return ResponseEntity.badRequest().build();
+        }
+
+        ResumeDocument resume = ResumeDocument.from(resumeDto);
+        GeneratedDocument document = documentGeneratorService.generateDocument(resume, documentFormat);
+        ContentDisposition disposition = ContentDisposition.attachment()
+                .filename("Резюме %s.%s".formatted(resume.view().fullName(), document.extension()), StandardCharsets.UTF_8)
+                .build();
+
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType(document.contentType()))
+                .headers(headers -> headers.setContentDisposition(disposition))
+                .body(document.content());
     }
 
     private void setValuesToForm(Model model) {

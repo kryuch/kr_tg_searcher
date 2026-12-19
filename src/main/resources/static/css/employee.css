@@ -195,3 +195,22 @@
     flex: 1 1 auto;
     min-width: 0;
 }
+.employee-actions,
+#resume-import .dialog-buttons {
+    display: flex;
+    align-items: center;
+}
+
+#resume-import {
+    width: min(620px, 95vw);
+}
+
+#resume-import textarea {
+    width: 100%;
+    resize: vertical;
+    background: #f6f6f6;
+}
+
+#resume-import .dialog-buttons {
+    justify-content: flex-end;
+}

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                   https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="025-001-employee-resume-prompts" author="SCRUM-23">
+        <!-- Обновляем только исходные тексты из 023, сохраняя правки администратора. -->
+        <sql><![CDATA[
+            UPDATE krrg_setting_values v
+            SET string_value = prompt.body, updated_at = now()
+            FROM krrg_settings s
+            JOIN (VALUES
+                ('ai_resume_schema', '153ec129583f195190737c9cb05410fb',
+                 'Верни один объект JSON в формате EmployeeResumeDto. Используй только указанные поля.
+ФИО, дата рождения, пол, гражданство и место проживания находятся в корне объекта.
+gender принимает значения "Мужской", "Женский" или null. state — страна проживания.
+Допустимые типы контактов PHONE, EMAIL, TG, OTHER. Все даты в формате ГГГГ-ММ-ДД.
+Названия языков, вузов, специализаций, организаций, ролей, грейдов и навыков передавай строками без идентификаторов.
+skills и grades — массивы уникальных строк. ratePerHour — число, startYear и endYear — целые числа.
+Не выдумывай сведения. При отсутствии значения используй null, при отсутствии элементов списка — [].
+Пример структуры
+{
+  "lastName": "Иванов", "firstName": "Иван", "middleName": "Иванович",
+  "birthDate": "1995-04-12", "gender": "Мужской", "citizenship": "Россия",
+  "city": "Москва", "state": "Россия",
+  "contacts": [{"type": "EMAIL", "value": "ivan@example.org"}],
+  "languages": [{"language": "Английский", "level": "B2"}],
+  "educations": [{"university": "МГУ", "educationType": "Высшее", "degree": "Бакалавр",
+                  "speciality": "Информатика", "startYear": 2013, "endYear": 2017}],
+  "profiles": [{
+    "name": "Java-разработчик", "developmentSpecialization": "Backend",
+    "grades": ["Middle"], "skills": ["Java", "Spring"], "ratePerHour": 2000,
+    "projects": [{"name": "Портал", "organisation": "Ромашка", "role": "Разработчик",
+                  "description": "Разработка API", "progress": "Запуск сервиса",
+                  "startAt": "2020-01-10", "endAt": null, "skills": ["Java", "Spring"]}]
+  }]
+}'),
+                ('ai_resume_tailor', '7b5214aa194ca748529861793dfed91c',
+                 'Адаптируй резюме под требования вакансии. Выдели релевантные навыки и опыт.
+Можно уточнять формулировки и добавлять навыки, подтверждённые исходными данными.
+Сохрани личные данные и структуру резюме. Соблюдай схему JSON.')
+            ) AS prompt(code, original_md5, body) ON s.code = prompt.code
+            WHERE v.setting_id = s.id AND md5(v.string_value) = prompt.original_md5;
+        ]]></sql>
+    </changeSet>
+</databaseChangeLog>

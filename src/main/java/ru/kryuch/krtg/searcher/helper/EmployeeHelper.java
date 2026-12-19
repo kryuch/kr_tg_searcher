@@ -15,7 +15,6 @@ import ru.kryuch.krtg.searcher.entity.employee.EmployeeProfileEntity;
 import ru.kryuch.krtg.searcher.entity.employee.EmployeeProfileProjectEntity;
 import ru.kryuch.krtg.searcher.mapper.EmployeeMapper;
 import ru.kryuch.krtg.searcher.mapper.employee.EmployeeResumeMapper;
-import ru.kryuch.krtg.searcher.mapper.employee.EmployeeResumeMapperImpl;
 import ru.kryuch.krtg.searcher.repository.employee.EmployeeRepository;
 import ru.kryuch.krtg.searcher.repository.location.LocationCityRepository;
 import ru.kryuch.krtg.searcher.repository.location.LocationLanguageRepository;
@@ -86,7 +85,15 @@ public class EmployeeHelper {
         entity.setCity(locationCityRepository.findByName(dto.getCity()).orElseThrow());
 
         syncContacts(entity, dto.getContacts());
-        syncLanguages(entity, dto.getLanguages());
+        if (dto.getLanguages() != null) {
+            syncLanguages(entity, dto.getLanguages().stream().map(language -> {
+                EmployeeLanguageDto resolved = new EmployeeLanguageDto();
+                resolved.setLanguageId(locationLanguageRepository.findByName(language.getLanguage())
+                    .orElseThrow().getId());
+                resolved.setLevel(language.getLevel());
+                return resolved;
+            }).toList());
+        }
         linkProfiles(entity);
         linkEducations(entity);
 

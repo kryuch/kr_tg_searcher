@@ -2,17 +2,18 @@ package ru.kryuch.krtg.searcher.helper.parser;
 
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
-import ru.kryuch.krtg.searcher.dto.resume.ResumeDto;
+import ru.kryuch.krtg.searcher.dto.employee.EmployeeResumeDto;
 
 @Component
 @RequiredArgsConstructor
-public class EmployeeResumeJsonParser{
+public class EmployeeResumeJsonParser {
     private final ObjectMapper objectMapper;
 
-    public String toJson(ResumeDto resume) {
+    public String toJson(EmployeeResumeDto resume) {
         try {
             return objectMapper.writeValueAsString(resume);
         } catch (JsonProcessingException e) {
@@ -20,18 +21,18 @@ public class EmployeeResumeJsonParser{
         }
     }
 
-    public ResumeDto parse(String json) {
+    public EmployeeResumeDto parse(String json) {
         if (json == null || json.isBlank()) {
             throw new IllegalStateException("Получен пустой ответ");
         }
 
         try {
-            ResumeDto resume = objectMapper.readValue(json, ResumeDto.class);
-
-            if (resume == null || resume.getPerson() == null) {
-                throw new IllegalStateException("В JSON резюме отсутствует объект person");
+            EmployeeResumeDto resume = objectMapper.readerFor(EmployeeResumeDto.class)
+                    .with(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+                    .readValue(json);
+            if (resume == null || resume.equals(new EmployeeResumeDto())) {
+                throw new IllegalStateException("В JSON отсутствуют данные резюме");
             }
-
             return resume;
         } catch (JsonProcessingException e) {
             throw new IllegalStateException("Не удалось разобрать JSON резюме", e);

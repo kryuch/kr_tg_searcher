@@ -85,11 +85,6 @@
         ul.skills li {
             margin: 0 0 1pt 0;
         }
-
-        .skill-level,
-        .skill-category {
-            color: #666666;
-        }
     </style>
 </head>
 <body>
@@ -114,11 +109,7 @@
     <div th:if="${profile.skillsVisible}">
         <div class="block-label">Навыки</div>
         <ul class="skills">
-            <li th:each="skill : ${profile.skills}">
-                <span class="skill-name" th:text="${skill.name}">Java</span><span class="skill-level"
-                    th:if="${skill.levelVisible}" th:text="| — ${skill.levelLabel}|"></span><span class="skill-category"
-                    th:if="${skill.categoryVisible}" th:text="| (${skill.category})|"></span>
-            </li>
+            <li th:each="skill : ${profile.skills}" th:text="${skill}">Java</li>
         </ul>
     </div>
 

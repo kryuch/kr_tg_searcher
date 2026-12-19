@@ -3,7 +3,7 @@ package ru.kryuch.krtg.searcher.service.vacancy;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
-import ru.kryuch.krtg.searcher.dto.resume.ResumeDto;
+import ru.kryuch.krtg.searcher.dto.employee.EmployeeResumeDto;
 import ru.kryuch.krtg.searcher.dto.vacancy.VacancyDetailsDto;
 import ru.kryuch.krtg.searcher.exception.BusinessException;
 import ru.kryuch.krtg.searcher.helper.parser.EmployeeResumeJsonParser;
@@ -52,7 +52,7 @@ public class ResumeVacancyAdapterService {
                 .orElseThrow(() -> new BusinessException("Не найдено значение настройки " + code));
     }
 
-    public ResumeDto tailorToVacancy(ResumeDto resumeDto, VacancyDetailsDto detailsDto) {
+    public EmployeeResumeDto tailorToVacancy(EmployeeResumeDto resumeDto, VacancyDetailsDto detailsDto) {
         if (resumeDto == null || detailsDto == null) {
             throw new BusinessException("Для подгона резюме нужны и резюме, и вакансия");
         }
@@ -75,7 +75,7 @@ public class ResumeVacancyAdapterService {
         }
     }
 
-    public List<ResumeDto> tailorToVacancy(List<ResumeDto> resumeDtos, VacancyDetailsDto detailsDto) {
+    public List<EmployeeResumeDto> tailorToVacancy(List<EmployeeResumeDto> resumeDtos, VacancyDetailsDto detailsDto) {
         if (resumeDtos == null) {
             throw new BusinessException("Список резюме не задан");
         }

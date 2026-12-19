@@ -8,7 +8,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import ru.kryuch.krtg.searcher.config.DocumentTemplateConfig;
 import ru.kryuch.krtg.searcher.dto.resume.ResumeDocument;
-import ru.kryuch.krtg.searcher.dto.resume.ResumeDto;
+import ru.kryuch.krtg.searcher.dto.employee.EmployeeResumeDto;
+import ru.kryuch.krtg.searcher.dto.employee.resume.EmployeeResumeProfileDto;
+import ru.kryuch.krtg.searcher.dto.employee.resume.profile.EmployeeResumeProfileProjectDto;
 import ru.kryuch.krtg.searcher.type.DocumentFormat;
 import ru.kryuch.krtg.searcher.helper.generator.DocumentGenerator;
 import ru.kryuch.krtg.searcher.util.generator.DocumentRenderer;
@@ -22,6 +24,7 @@ import java.io.ByteArrayInputStream;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -81,36 +84,29 @@ class DocumentGeneratorServiceTest {
         }
     }
 
-    private ResumeDto sampleResume() {
-        ResumeDto.Person person = new ResumeDto.Person();
-        person.setLastName("Иванова");
-        person.setFirstName("Мария");
-        person.setBirthDate(LocalDate.of(1990, 5, 12));
-        person.setGender(ResumeDto.Gender.FEMALE);
-        person.setCitizenship("Россия");
+    private EmployeeResumeDto sampleResume() {
+        EmployeeResumeDto resume = new EmployeeResumeDto();
+        resume.setLastName("Иванова");
+        resume.setFirstName("Мария");
+        resume.setBirthDate(LocalDate.of(1990, 5, 12));
+        resume.setGender("Женский");
+        resume.setCitizenship("Россия");
 
-        ResumeDto.Skill skill = new ResumeDto.Skill();
-        skill.setName("Java");
-        skill.setCategory(ResumeDto.SkillCategory.LANGUAGE);
-        skill.setLevel(5);
-
-        ResumeDto.Project project = new ResumeDto.Project();
-        project.setOrganization("Пример");
-        project.setPosition("Разработчик");
-        project.setStartDate(LocalDate.of(2022, 1, 1));
+        EmployeeResumeProfileProjectDto project = new EmployeeResumeProfileProjectDto();
+        project.setOrganisation("Пример");
+        project.setRole("Разработчик");
+        project.setStartAt(LocalDate.of(2022, 1, 1));
         project.setDescription("Разработка сервиса обработки заявок");
-        project.setTechnologies(List.of("Java", "Spring Boot"));
+        project.setSkills(Set.of("Java", "Spring Boot"));
 
-        ResumeDto.Profile profile = new ResumeDto.Profile();
-        profile.setDirection("Java");
-        profile.setGrade("Senior");
-        profile.setSkills(List.of(skill));
+        EmployeeResumeProfileDto profile = new EmployeeResumeProfileDto();
+        profile.setDevelopmentSpecialization("Java");
+        profile.setGrades(Set.of("Senior"));
+        profile.setSkills(Set.of("Java"));
         profile.setProjects(List.of(project));
 
-        ResumeDto resume = new ResumeDto();
-        resume.setPerson(person);
         resume.setProfiles(List.of(profile));
-        resume.setEducation(List.of());
+        resume.setEducations(List.of());
         return resume;
     }
 }

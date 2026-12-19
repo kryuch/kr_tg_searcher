@@ -11,7 +11,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import ru.kryuch.krtg.searcher.dto.resume.ResumeDto;
+import ru.kryuch.krtg.searcher.dto.employee.EmployeeResumeDto;
 import ru.kryuch.krtg.searcher.dto.vacancy.VacancyDetailsDto;
 import ru.kryuch.krtg.searcher.exception.BusinessException;
 import ru.kryuch.krtg.searcher.helper.parser.EmployeeResumeJsonParser;
@@ -35,12 +35,11 @@ import static ru.kryuch.krtg.searcher.type.setting.SettingCode.AI_RESUME_TAILOR;
 @ExtendWith(MockitoExtension.class)
 class ResumeVacancyAdapterServiceTest {
     private static final String TAILOR_PROMPT = "Учитывай требования вакансии.";
-    private static final String SCHEMA_PROMPT = "Объект содержит поля person и profiles.";
+    private static final String SCHEMA_PROMPT = "Объект содержит поля lastName и profiles.";
     private static final String TAILORED_JSON = """
             {
-              "schemaVersion": 1,
-              "person": {"lastName": "Петров", "firstName": "Пётр", "gender": "MALE"},
-              "profiles": []
+              "lastName": "Петров", "firstName": "Пётр", "gender": "Мужской",
+              "profiles": [{"name": "Java", "skills": ["Spring Boot"]}]
             }
             """;
 
@@ -66,8 +65,8 @@ class ResumeVacancyAdapterServiceTest {
 
         VacancyDetailsDto vacancy = vacancy();
 
-        assertEquals("Петров", adapter.tailorToVacancy(resume("Иванов"), vacancy).getPerson().getLastName());
-        assertEquals("Петров", adapter.tailorToVacancy(resume("Сидоров"), vacancy).getPerson().getLastName());
+        assertEquals("Петров", adapter.tailorToVacancy(resume("Иванов"), vacancy).getLastName());
+        assertEquals("Петров", adapter.tailorToVacancy(resume("Сидоров"), vacancy).getLastName());
 
         ArgumentCaptor<String> prompts = ArgumentCaptor.forClass(String.class);
         verify(client, times(2)).execute(eq(7), prompts.capture());
@@ -126,13 +125,10 @@ class ResumeVacancyAdapterServiceTest {
         when(settingService.getValueByCode(AI_RESUME_SCHEMA.getCode())).thenReturn(SCHEMA_PROMPT);
     }
 
-    private ResumeDto resume(String lastName) {
-        ResumeDto.Person person = new ResumeDto.Person();
-        person.setLastName(lastName);
-        person.setFirstName("Иван");
-        ResumeDto resume = new ResumeDto();
-        resume.setSchemaVersion(1);
-        resume.setPerson(person);
+    private EmployeeResumeDto resume(String lastName) {
+        EmployeeResumeDto resume = new EmployeeResumeDto();
+        resume.setLastName(lastName);
+        resume.setFirstName("Иван");
         return resume;
     }
 
