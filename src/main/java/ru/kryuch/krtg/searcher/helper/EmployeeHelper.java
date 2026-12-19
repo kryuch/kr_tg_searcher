@@ -13,6 +13,7 @@ import ru.kryuch.krtg.searcher.entity.employee.EmployeeEducationEntity;
 import ru.kryuch.krtg.searcher.entity.employee.EmployeeLanguageEntity;
 import ru.kryuch.krtg.searcher.entity.employee.EmployeeProfileEntity;
 import ru.kryuch.krtg.searcher.entity.employee.EmployeeProfileProjectEntity;
+import ru.kryuch.krtg.searcher.exception.BusinessException;
 import ru.kryuch.krtg.searcher.mapper.EmployeeMapper;
 import ru.kryuch.krtg.searcher.mapper.employee.EmployeeResumeMapper;
 import ru.kryuch.krtg.searcher.repository.employee.EmployeeRepository;
@@ -30,10 +31,13 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import static org.springframework.util.StringUtils.hasText;
+
 @Component
 @RequiredArgsConstructor
 public class EmployeeHelper {
 
+    private final ResumeReferences resumeReferences;
     private final EmployeeMapper employeeMapper;
     private final EmployeeResumeMapper employeeResumeMapper;
     private final LocationStateRepository locationStateRepository;
@@ -79,17 +83,32 @@ public class EmployeeHelper {
     }
 
     public EmployeeEntity dtoToEntity(EmployeeResumeDto dto) {
-        EmployeeEntity entity= employeeResumeMapper.toEntity(dto);
-
-        entity.setCitizenship(locationStateRepository.findByName(dto.getCitizenship()).orElseThrow());
-        entity.setCity(locationCityRepository.findByName(dto.getCity()).orElseThrow());
+        if (!hasText(dto.getLastName()) || !hasText(dto.getFirstName()) || dto.getBirthDate() == null) {
+            throw new BusinessException("Укажите в резюме фамилию, имя и дату рождения");
+        }
+        EmployeeEntity entity = employeeResumeMapper.toEntity(dto);
+        if (entity.getMiddleName() == null) {
+            entity.setMiddleName("");
+        }
+        if (hasText(dto.getCitizenship())) {
+            entity.setCitizenship(locationStateRepository.findByNameIgnoreCase(dto.getCitizenship().strip())
+                .orElseThrow(() -> new BusinessException("Страна гражданства не найдена в справочнике")));
+        }
+        if (hasText(dto.getCity())) {
+            String city = dto.getCity().strip();
+            entity.setCity((!hasText(dto.getState()) ? locationCityRepository.findByNameIgnoreCase(city)
+                : locationCityRepository.findByNameIgnoreCaseAndStateNameIgnoreCase(city, dto.getState().strip()))
+                .orElseThrow(() -> new BusinessException("Город не найден в справочнике")));
+        }
 
         syncContacts(entity, dto.getContacts());
         if (dto.getLanguages() != null) {
             syncLanguages(entity, dto.getLanguages().stream().map(language -> {
+                if (language == null || !hasText(language.getLanguage())) {
+                    throw new BusinessException("Укажите название языка в резюме");
+                }
                 EmployeeLanguageDto resolved = new EmployeeLanguageDto();
-                resolved.setLanguageId(locationLanguageRepository.findByName(language.getLanguage())
-                    .orElseThrow().getId());
+                resolved.setLanguageId(resumeReferences.language(language.getLanguage()).getId());
                 resolved.setLevel(language.getLevel());
                 return resolved;
             }).toList());

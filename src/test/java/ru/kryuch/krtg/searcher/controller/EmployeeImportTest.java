@@ -5,6 +5,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import ru.kryuch.krtg.searcher.dto.EmployeeDto;
 import ru.kryuch.krtg.searcher.dto.employee.EmployeeResumeDto;
+import ru.kryuch.krtg.searcher.exception.BusinessException;
 import ru.kryuch.krtg.searcher.service.EmployeeService;
 import ru.kryuch.krtg.searcher.service.employee.EmployeeResumeBuilderService;
 
@@ -45,6 +46,17 @@ class EmployeeImportTest {
             .andExpect(redirectedUrl("/employees/"))
             .andExpect(flash().attributeExists("errorMessage"));
         verifyNoInteractions(employees);
+    }
+
+    @Test
+    void displaysSaveValidationError() throws Exception {
+        EmployeeResumeDto resume = new EmployeeResumeDto();
+        when(builder.parseResume("Текст")).thenReturn(resume);
+        when(employees.save(resume)).thenThrow(new BusinessException("Укажите дату рождения"));
+        mvc.perform(post("/employees/import").param("text", "Текст"))
+            .andExpect(redirectedUrl("/employees/"))
+            .andExpect(flash().attribute("errorMessage", "Укажите дату рождения"))
+            .andExpect(flash().attributeCount(1));
     }
 
     @Test

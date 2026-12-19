@@ -12,17 +12,17 @@ import ru.kryuch.krtg.searcher.dto.employee.EmployeeResumeDto;
 import ru.kryuch.krtg.searcher.entity.EmployeeEntity;
 import ru.kryuch.krtg.searcher.entity.employee.EmployeeContactEntity;
 import ru.kryuch.krtg.searcher.entity.employee.EmployeeLanguageEntity;
+import ru.kryuch.krtg.searcher.helper.ResumeReferences;
 import ru.kryuch.krtg.searcher.mapper.TMapper;
 import ru.kryuch.krtg.searcher.type.ContactType;
 
 import java.util.Collection;
 import java.util.List;
-import java.util.Objects;
 
 @Mapper(
     componentModel = "spring",
     unmappedTargetPolicy = ReportingPolicy.IGNORE,
-    uses = {EmployeeResumeEducationMapper.class, EmployeeResumeProfileMapper.class}
+    uses = {EmployeeResumeEducationMapper.class, EmployeeResumeProfileMapper.class, ResumeReferences.class}
 )
 public abstract class EmployeeResumeMapper implements TMapper<EmployeeEntity, EmployeeResumeDto> {
 
@@ -43,6 +43,8 @@ public abstract class EmployeeResumeMapper implements TMapper<EmployeeEntity, Em
     @Mapping(target = "city", ignore = true)
     @Mapping(target = "contacts", ignore = true)
     @Mapping(target = "languages", ignore = true)
+    @Mapping(target = "profiles", qualifiedByName = "resumeProfiles")
+    @Mapping(target = "educations", qualifiedByName = "resumeEducations")
     public abstract EmployeeEntity toEntity(EmployeeResumeDto dto);
 
     @Override
@@ -85,6 +87,6 @@ public abstract class EmployeeResumeMapper implements TMapper<EmployeeEntity, Em
 
     @AfterMapping
     protected void fillGender(EmployeeResumeDto dto, @MappingTarget EmployeeEntity entity) {
-        entity.setIsMale (Objects.equals(dto.getGender(), "Мужской"));
+        entity.setIsMale(dto.getGender() == null ? null : "Мужской".equalsIgnoreCase(dto.getGender()));
     }
 }

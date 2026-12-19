@@ -17,6 +17,7 @@ import ru.kryuch.krtg.searcher.dto.employee.EmployeeProfileDto;
 import ru.kryuch.krtg.searcher.dto.employee.EmployeeResumeDto;
 import ru.kryuch.krtg.searcher.dto.location.LocationStateDto;
 import ru.kryuch.krtg.searcher.dto.resume.ResumeDocument;
+import ru.kryuch.krtg.searcher.exception.BusinessException;
 import ru.kryuch.krtg.searcher.exception.UnsupportedFormatException;
 import ru.kryuch.krtg.searcher.service.DocumentGeneratorService;
 import ru.kryuch.krtg.searcher.service.EmployeeService;
@@ -109,19 +110,26 @@ public class EmployeeController extends TBaseController<EmployeeService> {
             return "redirect:/employees/";
         }
 
+        EmployeeResumeDto resume;
         try {
-            EmployeeResumeDto resume = employeeResumeBuilderService.parseResume(text.strip());
+            resume = employeeResumeBuilderService.parseResume(text.strip());
+        } catch (RuntimeException e) {
+            log.error("Не удалось разобрать резюме", e);
+            redirectAttributes.addFlashAttribute("errorMessage", "Не удалось разобрать резюме");
+            return "redirect:/employees/";
+        }
+
+        try {
             EmployeeDto saved = service.save(resume);
             if (saved == null) {
-                redirectAttributes.addFlashAttribute("errorMessage",
-                    "Резюме разобрано, но сохранение сотрудников из резюме пока недоступно");
-            } else {
-                redirectAttributes.addFlashAttribute("successMessage", "Сотрудник сохранён");
+                throw new BusinessException("Не удалось сохранить сотрудника");
             }
+            redirectAttributes.addFlashAttribute("successMessage", "Сотрудник сохранён");
+        } catch (BusinessException e) {
+            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
         } catch (RuntimeException e) {
-            log.error("Не удалось импортировать резюме", e);
-            redirectAttributes.addFlashAttribute("errorMessage",
-                "Не удалось импортировать резюме. Проверьте подключение к DeepSeek и повторите попытку");
+            log.error("Не удалось сохранить сотрудника из резюме", e);
+            redirectAttributes.addFlashAttribute("errorMessage", "Не удалось сохранить сотрудника в базе данных");
         }
         return "redirect:/employees/";
     }
