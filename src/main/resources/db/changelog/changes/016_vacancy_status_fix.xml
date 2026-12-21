@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.9.xsd">
+
+    <!-- 6. Обновление CHECK-ограничения для status (добавление CANCELED) -->
+    <changeSet id="016-001-vacancy_status_fix" author="Oleg V. Kryuchin">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="krrg_vacancies"/>
+                <columnExists tableName="krrg_vacancies" columnName="status"/>
+            </and>
+        </preConditions>
+        <sql><![CDATA[
+            ALTER TABLE krrg_vacancies DROP CONSTRAINT IF EXISTS krrg_vacancies_status_check;
+            ALTER TABLE krrg_vacancies ADD CONSTRAINT krrg_vacancies_status_check
+                CHECK (status IN ('NEW', 'IN_ENRICHMENT', 'ENRICHED', 'FAILED', 'SKIPPED', 'READY', 'CANCELED'));
+            ]]></sql>
+        <rollback>
+            <sql><![CDATA[
+                ALTER TABLE krrg_vacancies DROP CONSTRAINT IF EXISTS krrg_vacancies_status_check;
+                ALTER TABLE krrg_vacancies ADD CONSTRAINT krrg_vacancies_status_check
+                    CHECK (status IN ('NEW', 'IN_ENRICHMENT', 'ENRICHED', 'FAILED', 'SKIPPED', 'READY'));
+            ]]></sql>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>
