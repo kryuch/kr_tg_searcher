@@ -1,5 +1,10 @@
 package ru.kryuch.krtg.searcher.dto.resume;
 
+import ru.kryuch.krtg.searcher.dto.employee.EmployeeResumeDto;
+import ru.kryuch.krtg.searcher.dto.employee.resume.EmployeeResumeEducationDto;
+import ru.kryuch.krtg.searcher.dto.employee.resume.EmployeeResumeProfileDto;
+import ru.kryuch.krtg.searcher.dto.employee.resume.profile.EmployeeResumeProfileProjectDto;
+
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Collection;
@@ -10,7 +15,6 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 
-// TODO: разделить логику, суперспагеттикласс
 public record ResumeView(
         String fullName,
         String meta,
@@ -24,19 +28,21 @@ public record ResumeView(
     private static final String FALLBACK_TITLE = "Резюме";
     private static final String FALLBACK_EDUCATION = "Учебное заведение";
     private static final String FALLBACK_PROFILE = "Профиль";
-    private static final String FALLBACK_SKILL = "Навык";
     private static final String FALLBACK_PROJECT = "Проект";
     private static final String UNKNOWN_START = "…";
     private static final String PRESENT = "наст. время";
 
-    public static ResumeView from(ResumeDto resume) {
+    public static ResumeView from(EmployeeResumeDto resume) {
         if (resume == null) {
             return new ResumeView(FALLBACK_TITLE, null, List.of(), List.of());
         }
+        String name = joinNonBlank(" ", resume.getLastName(), resume.getFirstName(), resume.getMiddleName());
+        String meta = joinNonBlank(" · ", formatDate(resume.getBirthDate()), resume.getGender(),
+                resume.getCitizenship(), resume.getCity());
         return new ResumeView(
-                fullName(resume.getPerson()),
-                meta(resume.getPerson()),
-                mapList(resume.getEducation(), ResumeView::toEducationView),
+                defaultIfBlank(name, FALLBACK_TITLE),
+                meta,
+                mapList(resume.getEducations(), ResumeView::toEducationView),
                 mapList(resume.getProfiles(), ResumeView::toProfileView)
         );
     }
@@ -53,57 +59,33 @@ public record ResumeView(
         return !profiles.isEmpty();
     }
 
-    private static String fullName(ResumeDto.Person person) {
-        if (person == null) {
-            return FALLBACK_TITLE;
-        }
-        String name = joinNonBlank(" ", person.getLastName(), person.getFirstName(), person.getMiddleName());
-        return defaultIfBlank(name, FALLBACK_TITLE);
-    }
-
-    private static String meta(ResumeDto.Person person) {
-        if (person == null) {
-            return null;
-        }
-        return joinNonBlank(" · ",
-                formatDate(person.getBirthDate()),
-                labelOf(person.getGender(), ResumeDto.Gender::getLabel),
-                person.getCitizenship()
-        );
-    }
-
-    private static EducationView toEducationView(ResumeDto.Education education) {
+    private static EducationView toEducationView(EmployeeResumeEducationDto education) {
         return new EducationView(
                 defaultIfBlank(education.getUniversity(), FALLBACK_EDUCATION),
-                joinNonBlank(", ", education.getEducationType(), education.getSpecialty()),
+                joinNonBlank(", ", education.getEducationType(), education.getDegree(), education.getSpeciality()),
                 formatRange(yearLabel(education.getStartYear()), yearLabel(education.getEndYear()))
         );
     }
 
-    private static ProfileView toProfileView(ResumeDto.Profile profile) {
-        String title = joinNonBlank(" · ", profile.getDirection(), profile.getGrade());
+    private static ProfileView toProfileView(EmployeeResumeProfileDto profile) {
+        String specialization = profile.getDevelopmentSpecialization();
+        String title = joinNonBlank(" · ", profile.getName(),
+                Objects.equals(profile.getName(), specialization) ? null : specialization,
+                joinNonBlank(", ", profile.getGrades()));
         return new ProfileView(
                 defaultIfBlank(title, FALLBACK_PROFILE),
-                mapList(profile.getSkills(), ResumeView::toSkillView),
+                mapList(profile.getSkills(), String::trim),
                 mapList(profile.getProjects(), ResumeView::toProjectView)
         );
     }
 
-    private static SkillView toSkillView(ResumeDto.Skill skill) {
-        return new SkillView(
-                defaultIfBlank(skill.getName(), FALLBACK_SKILL),
-                skill.getLevel() == null ? null : skill.getLevel() + "/5",
-                labelOf(skill.getCategory(), ResumeDto.SkillCategory::getLabel)
-        );
-    }
-
-    private static ProjectView toProjectView(ResumeDto.Project project) {
-        String title = joinNonBlank(" — ", project.getOrganization(), project.getPosition());
+    private static ProjectView toProjectView(EmployeeResumeProfileProjectDto project) {
+        String title = joinNonBlank(" — ", project.getName(), project.getOrganisation(), project.getRole());
         return new ProjectView(
                 defaultIfBlank(title, FALLBACK_PROJECT),
-                formatRange(formatMonthYear(project.getStartDate()), formatMonthYear(project.getEndDate())),
-                project.getDescription(),
-                joinNonBlank(", ", project.getTechnologies())
+                formatRange(formatMonthYear(project.getStartAt()), formatMonthYear(project.getEndAt())),
+                joinNonBlank(" ", project.getDescription(), project.getProgress()),
+                joinNonBlank(", ", project.getSkills())
         );
     }
 
@@ -134,10 +116,6 @@ public record ResumeView(
                 .filter(Objects::nonNull)
                 .map(mapper)
                 .toList();
-    }
-
-    private static <T> String labelOf(T value, Function<T, String> label) {
-        return value == null ? null : label.apply(value);
     }
 
     private static String joinNonBlank(String delimiter, Collection<?> values) {
@@ -173,7 +151,7 @@ public record ResumeView(
         }
     }
 
-    public record ProfileView(String title, List<SkillView> skills, List<ProjectView> projects) {
+    public record ProfileView(String title, List<String> skills, List<ProjectView> projects) {
 
         public boolean isSkillsVisible() {
             return !skills.isEmpty();
@@ -181,17 +159,6 @@ public record ResumeView(
 
         public boolean isProjectsVisible() {
             return !projects.isEmpty();
-        }
-    }
-
-    public record SkillView(String name, String levelLabel, String category) {
-
-        public boolean isLevelVisible() {
-            return !isBlank(levelLabel);
-        }
-
-        public boolean isCategoryVisible() {
-            return !isBlank(category);
         }
     }
 

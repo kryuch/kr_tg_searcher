@@ -7,6 +7,7 @@ import ru.kryuch.krtg.searcher.dto.employee.EmployeeContactDto;
 import ru.kryuch.krtg.searcher.dto.employee.EmployeeEducationDto;
 import ru.kryuch.krtg.searcher.dto.employee.EmployeeLanguageDto;
 import ru.kryuch.krtg.searcher.dto.employee.EmployeeProfileDto;
+import ru.kryuch.krtg.searcher.dto.employee.EmployeeResumeDto;
 import ru.kryuch.krtg.searcher.dto.employee.profile.EmployeeProfileProjectDto;
 import ru.kryuch.krtg.searcher.entity.EmployeeEntity;
 import ru.kryuch.krtg.searcher.entity.employee.EmployeeContactEntity;
@@ -14,6 +15,7 @@ import ru.kryuch.krtg.searcher.entity.employee.EmployeeEducationEntity;
 import ru.kryuch.krtg.searcher.entity.employee.EmployeeLanguageEntity;
 import ru.kryuch.krtg.searcher.entity.employee.EmployeeProfileEntity;
 import ru.kryuch.krtg.searcher.entity.employee.EmployeeProfileProjectEntity;
+import ru.kryuch.krtg.searcher.exception.BusinessException;
 import ru.kryuch.krtg.searcher.mapper.EmployeeMapper;
 import ru.kryuch.krtg.searcher.mapper.employee.EmployeeEducationMapper;
 import ru.kryuch.krtg.searcher.mapper.employee.EmployeeProfileMapper;
@@ -36,10 +38,13 @@ import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+import static org.springframework.util.StringUtils.hasText;
+
 @Component
 @RequiredArgsConstructor
 public class EmployeeHelper {
 
+    private final ResumeReferences resumeReferences;
     private final EmployeeMapper employeeMapper;
     private final EmployeeProfileMapper profileMapper;
     private final EmployeeProfileProjectMapper projectMapper;
@@ -78,7 +83,42 @@ public class EmployeeHelper {
         return entity;
     }
 
-    // ==================== Контакты и языки ====================
+    public EmployeeEntity dtoToEntity(EmployeeResumeDto dto) {
+        if (!hasText(dto.getLastName()) || !hasText(dto.getFirstName()) || dto.getBirthDate() == null) {
+            throw new BusinessException("Укажите в резюме фамилию, имя и дату рождения");
+        }
+        EmployeeEntity entity = employeeResumeMapper.toEntity(dto);
+        if (entity.getMiddleName() == null) {
+            entity.setMiddleName("");
+        }
+        if (hasText(dto.getCitizenship())) {
+            entity.setCitizenship(locationStateRepository.findByNameIgnoreCase(dto.getCitizenship().strip())
+                .orElseThrow(() -> new BusinessException("Страна гражданства не найдена в справочнике")));
+        }
+        if (hasText(dto.getCity())) {
+            String city = dto.getCity().strip();
+            entity.setCity((!hasText(dto.getState()) ? locationCityRepository.findByNameIgnoreCase(city)
+                : locationCityRepository.findByNameIgnoreCaseAndStateNameIgnoreCase(city, dto.getState().strip()))
+                .orElseThrow(() -> new BusinessException("Город не найден в справочнике")));
+        }
+
+        syncContacts(entity, dto.getContacts());
+        if (dto.getLanguages() != null) {
+            syncLanguages(entity, dto.getLanguages().stream().map(language -> {
+                if (language == null || !hasText(language.getLanguage())) {
+                    throw new BusinessException("Укажите название языка в резюме");
+                }
+                EmployeeLanguageDto resolved = new EmployeeLanguageDto();
+                resolved.setLanguageId(resumeReferences.language(language.getLanguage()).getId());
+                resolved.setLevel(language.getLevel());
+                return resolved;
+            }).toList());
+        }
+        linkProfiles(entity);
+        linkEducations(entity);
+
+        return entity;
+    }
 
     /**
      * Приводит контакты к списку из DTO, не заменяя саму коллекцию:

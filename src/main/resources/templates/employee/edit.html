@@ -117,7 +117,16 @@
         </div>
 
         <br/>
-        <button class="save" type="button submit">Сохранить</button>
+        <div class="employee-save-actions">
+            <button class="save" type="button submit">Сохранить</button>
+            <details class="export-menu" th:if="${employee.id != null}">
+                <summary class="save export-toggle">Экспорт</summary>
+                <div class="export-menu-list">
+                    <a th:href="@{/employees/{id}/export(id=${employee.id}, format='pdf')}">PDF</a>
+                    <a th:href="@{/employees/{id}/export(id=${employee.id}, format='docx')}">DOCX</a>
+                </div>
+            </details>
+        </div>
 
         <template id="skill-options-template">
             <option th:each="s : ${skills}"
@@ -242,10 +251,7 @@
                                 multiple="multiple"></select>
                     </div>
                     <button type="button" class="button add-dictionary" data-dict="skill">Добавить</button>
-<<<<<<< HEAD
-=======
                     <button type="button" class="add-dictionary-bulk" data-dict="skill">Добавить несколько</button>
->>>>>>> main
                 </div>
 
                 <label>Грейды</label>
@@ -351,7 +357,6 @@
         <div class="dialog-buttons">
             <button type="button" class="bulk-ok save">ОК</button>
             <button type="button" class="bulk-cancel">Отмена</button>
->>>>>>> main
         </div>
     </div>
 </div>

@@ -18,4 +18,8 @@ public interface LocationCityRepository extends TRepository<LocationCityEntity, 
     Optional<LocationCityEntity> findByName(String name);
 
     Optional<LocationCityEntity> findByNameAndStateId(String name, Long stateId);
+
+    Optional<LocationCityEntity> findByNameIgnoreCase(String name);
+
+    Optional<LocationCityEntity> findByNameIgnoreCaseAndStateNameIgnoreCase(String name, String stateName);
 }

@@ -7,22 +7,22 @@ import org.mapstruct.MappingTarget;
 import org.mapstruct.Named;
 import org.mapstruct.ReportingPolicy;
 import ru.kryuch.krtg.searcher.dto.employee.EmployeeContactDto;
-import ru.kryuch.krtg.searcher.dto.employee.EmployeeLanguageDto;
+import ru.kryuch.krtg.searcher.dto.employee.resume.EmployeeResumeLanguageDto;
 import ru.kryuch.krtg.searcher.dto.employee.EmployeeResumeDto;
 import ru.kryuch.krtg.searcher.entity.EmployeeEntity;
 import ru.kryuch.krtg.searcher.entity.employee.EmployeeContactEntity;
 import ru.kryuch.krtg.searcher.entity.employee.EmployeeLanguageEntity;
+import ru.kryuch.krtg.searcher.helper.ResumeReferences;
 import ru.kryuch.krtg.searcher.mapper.TMapper;
 import ru.kryuch.krtg.searcher.type.ContactType;
 
 import java.util.Collection;
 import java.util.List;
-import java.util.Objects;
 
 @Mapper(
     componentModel = "spring",
     unmappedTargetPolicy = ReportingPolicy.IGNORE,
-    uses = {EmployeeEducationMapper.class, EmployeeProfileMapper.class}
+    uses = {EmployeeResumeEducationMapper.class, EmployeeResumeProfileMapper.class, ResumeReferences.class}
 )
 public abstract class EmployeeResumeMapper implements TMapper<EmployeeEntity, EmployeeResumeDto> {
 
@@ -31,7 +31,7 @@ public abstract class EmployeeResumeMapper implements TMapper<EmployeeEntity, Em
     @Mapping(target = "city", source = "city.name")
     @Mapping(target = "gender", expression = "java(entity.getIsMale() == null ? null : (entity.getIsMale() ? \"Мужской\" : \"Женский\"))")
     @Mapping(target = "contacts", source = "contacts", qualifiedByName = "contactsToDto")
-    @Mapping(target = "languages", source = "languages", qualifiedByName = "languagesToDto")
+    @Mapping(target = "state", source = "city.state.name")
     public abstract EmployeeResumeDto fromEntity(EmployeeEntity entity);
 
     @Override
@@ -43,6 +43,8 @@ public abstract class EmployeeResumeMapper implements TMapper<EmployeeEntity, Em
     @Mapping(target = "city", ignore = true)
     @Mapping(target = "contacts", ignore = true)
     @Mapping(target = "languages", ignore = true)
+    @Mapping(target = "profiles", qualifiedByName = "resumeProfiles")
+    @Mapping(target = "educations", qualifiedByName = "resumeEducations")
     public abstract EmployeeEntity toEntity(EmployeeResumeDto dto);
 
     @Override
@@ -68,20 +70,8 @@ public abstract class EmployeeResumeMapper implements TMapper<EmployeeEntity, Em
             .toList();
     }
 
-    @Named("languagesToDto")
-    protected List<EmployeeLanguageDto> languagesToDto(Collection<EmployeeLanguageEntity> languages) {
-        if (languages == null) {
-            return List.of();
-        }
-        return languages.stream()
-            .map(l -> {
-                EmployeeLanguageDto dto = new EmployeeLanguageDto();
-                dto.setLanguageId(l.getLanguage().getId());
-                dto.setLevel(l.getLevel());
-                return dto;
-            })
-            .toList();
-    }
+    @Mapping(target = "language", source = "language.name")
+    protected abstract EmployeeResumeLanguageDto languageToDto(EmployeeLanguageEntity entity);
 
     private ContactType parseContactType(String type) {
         if (type == null) {
@@ -97,6 +87,6 @@ public abstract class EmployeeResumeMapper implements TMapper<EmployeeEntity, Em
 
     @AfterMapping
     protected void fillGender(EmployeeResumeDto dto, @MappingTarget EmployeeEntity entity) {
-        entity.setIsMale (Objects.equals(dto.getGender(), "Мужской"));
+        entity.setIsMale(dto.getGender() == null ? null : "Мужской".equalsIgnoreCase(dto.getGender()));
     }
 }

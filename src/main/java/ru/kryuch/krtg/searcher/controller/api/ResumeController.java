@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import ru.kryuch.krtg.searcher.dto.EmployeeDto;
 import ru.kryuch.krtg.searcher.dto.resume.ResumeDocument;
-import ru.kryuch.krtg.searcher.dto.resume.ResumeDto;
+import ru.kryuch.krtg.searcher.dto.employee.EmployeeResumeDto;
 import ru.kryuch.krtg.searcher.service.DocumentGeneratorService;
 import ru.kryuch.krtg.searcher.service.EmployeeService;
 import ru.kryuch.krtg.searcher.util.generator.GeneratedDocument;
@@ -45,7 +45,7 @@ public class ResumeController {
     @PostMapping
     public ResponseEntity<byte[]> generateResume(
         @RequestParam(defaultValue = "pdf") String format,
-        @Valid @RequestBody ResumeDto resume) {
+        @Valid @RequestBody EmployeeResumeDto resume) {
 
         GeneratedDocument document = documentGeneratorService.generateDocument(
             ResumeDocument.from(resume), format);

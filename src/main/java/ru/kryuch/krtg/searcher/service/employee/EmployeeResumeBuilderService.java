@@ -1,9 +1,8 @@
 package ru.kryuch.krtg.searcher.service.employee;
 
 import lombok.RequiredArgsConstructor;
-import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
-import ru.kryuch.krtg.searcher.dto.resume.ResumeDto;
+import ru.kryuch.krtg.searcher.dto.employee.EmployeeResumeDto;
 import ru.kryuch.krtg.searcher.exception.BusinessException;
 import ru.kryuch.krtg.searcher.helper.parser.EmployeeResumeJsonParser;
 import ru.kryuch.krtg.searcher.integration.deepseek.DeepseekClient;
@@ -16,7 +15,6 @@ import java.util.concurrent.ConcurrentMap;
 
 @Service
 @RequiredArgsConstructor
-@Lazy
 public class EmployeeResumeBuilderService {
     private final DeepseekClient deepseekClient;
     private final EmployeeResumeJsonParser parser;
@@ -57,7 +55,7 @@ public class EmployeeResumeBuilderService {
         }
     }
 
-    public ResumeDto serializeToResumeDto(String input) {
+    public EmployeeResumeDto parseResume(String input) {
         Integer groupId = deepseekClient.getCurrentGroupId();
         ResumeSession session = sessions.computeIfAbsent(groupId, id -> new ResumeSession());
 

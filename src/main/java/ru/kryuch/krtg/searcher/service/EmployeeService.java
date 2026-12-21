@@ -28,6 +28,7 @@ import ru.kryuch.krtg.searcher.dto.employee.EmployeeFilterForVacancyDto;
 import ru.kryuch.krtg.searcher.service.employee.EmployeeDevelopmentService;
 import ru.kryuch.krtg.searcher.service.employee.EmployeeEducationService;
 import ru.kryuch.krtg.searcher.service.employee.EmployeeLocationService;
+import ru.kryuch.krtg.searcher.service.employee.EmployeeResumeBuilderService;
 
 @Service
 @Transactional(readOnly = true)
@@ -40,9 +41,10 @@ public class EmployeeService extends AbstractService<Long, EmployeeEntity, Emplo
     private final EmployeeLocationService employeeLocationService;
     private final OrganisationService organisationService;
     private final EmployeeResumeMapper employeeResumeMapper;
+    private final EmployeeResumeBuilderService employeeResumeBuilderService;
 
 
-    public EmployeeService(final EmployeeRepository repository, final EmployeeMapper mapper, final EmployeeHelper employeeHelper, final EmployeeEducationService employeeEducationService, final EmployeeDevelopmentService employeeDevelopmentService, final EmployeeLocationService employeeLocationService, final OrganisationService organisationService, final EmployeeResumeMapper employeeResumeMapper) {
+    public EmployeeService(final EmployeeRepository repository, final EmployeeMapper mapper, final EmployeeHelper employeeHelper, final EmployeeEducationService employeeEducationService, final EmployeeDevelopmentService employeeDevelopmentService, final EmployeeLocationService employeeLocationService, final OrganisationService organisationService, final EmployeeResumeMapper employeeResumeMapper, final EmployeeResumeBuilderService employeeResumeBuilderService) {
         super(repository, mapper, "Employee");
         this.employeeHelper = employeeHelper;
         this.employeeEducationService = employeeEducationService;
@@ -50,6 +52,7 @@ public class EmployeeService extends AbstractService<Long, EmployeeEntity, Emplo
         this.employeeLocationService = employeeLocationService;
         this.organisationService = organisationService;
         this.employeeResumeMapper = employeeResumeMapper;
+        this.employeeResumeBuilderService = employeeResumeBuilderService;
     }
 
     public List<Long> getResumeIdsByFilter(EmployeeFilterForVacancyDto filter) {
@@ -64,7 +67,7 @@ public class EmployeeService extends AbstractService<Long, EmployeeEntity, Emplo
 
     @Transactional
     public EmployeeDto save(EmployeeResumeDto dto) {
-        return null;//mapper.fromEntity(repository.save(employeeHelper.dtoToEntity(dto)));
+        return mapper.fromEntity(repository.save(employeeHelper.dtoToEntity(dto)));
     }
 
     public EmployeeResumeDto getResume(long id) {

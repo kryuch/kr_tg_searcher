@@ -11,4 +11,6 @@ public interface LocationStateRepository extends TRepository<LocationStateEntity
     Optional<LocationStateEntity> findByName(String name);
 
     boolean existsByCode(String code);
+
+    Optional<LocationStateEntity> findByNameIgnoreCase(String name);
 }
