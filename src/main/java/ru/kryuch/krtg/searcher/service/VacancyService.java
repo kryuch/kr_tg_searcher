@@ -147,6 +147,18 @@ public class VacancyService {
     }
 
     @Transactional
+    public boolean cancel(Long id) {
+        Optional <VacancyEntity> vacancy = vacancyRepository.findById(id);
+        if (vacancy.isEmpty()) {
+            log.error("VacancyService::enrich (skillstaf). No vacancy with id = {} ({})", id);
+            return false;
+        }
+        vacancy.get().setStatus(VacancyStatus.CANCELED);
+        vacancyRepository.save(vacancy.get());
+        return true;
+    }
+
+    @Transactional
     public void retryStuckVacancies(int notUpdatingTime, int retryCount) {
 
         if (notUpdatingTime <= 0 || retryCount < 0) {

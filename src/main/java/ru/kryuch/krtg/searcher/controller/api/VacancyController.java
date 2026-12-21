@@ -39,6 +39,12 @@ public class VacancyController {
         return vacancyService.enrich(dto, id);
     }
 
+    @PostMapping("/skillstaff/{id}/cancel")
+    public Boolean cancel(@PathVariable("id") Long id) {
+        log.info("VacancyController::cancel (id={})", id);
+        return vacancyService.cancel(id);
+    }
+
     @PostMapping("/skillstaf/request")
     public void request(@RequestBody VacancySkillstaffRequestDto dto) {
 

@@ -4,6 +4,7 @@ public enum VacancyStatus {
 
     NEW,
     IN_ENRICHMENT,
-    READY
+    READY,
+    CANCELED
 
 }
