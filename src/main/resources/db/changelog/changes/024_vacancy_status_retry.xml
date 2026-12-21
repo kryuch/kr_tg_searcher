@@ -34,6 +34,15 @@
 
     <!-- 2. Связь истории с вакансией -->
     <changeSet id="019-002-vacancy-history-foreign-key" author="Sergey">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="krrg_vacancy_history"/>
+            <tableExists tableName="krrg_vacancies"/>
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM pg_constraint
+                WHERE conname = 'fk_vacancy_history__vacancy'
+                  AND conrelid = 'krrg_vacancy_history'::regclass
+            </sqlCheck>
+        </preConditions>
         <addForeignKeyConstraint
                 baseTableName="krrg_vacancy_history"
                 baseColumnNames="vacancy_id"
@@ -49,6 +58,14 @@
 
     <!-- 3. Индекс для подсчёта повторных попыток -->
     <changeSet id="019-003-vacancy-history-index" author="Sergey">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="krrg_vacancy_history"/>
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM pg_indexes
+                WHERE indexname = 'idx_vacancy_history__vacancy_status'
+                  AND schemaname = 'public'
+            </sqlCheck>
+        </preConditions>
         <createIndex indexName="idx_vacancy_history__vacancy_status"
                      tableName="krrg_vacancy_history">
             <column name="vacancy_id"/>
@@ -62,7 +79,7 @@
 
     <!-- 4. Административные настройки повторного обогащения -->
     <changeSet id="019-004-insert-vacancy-retry-settings" author="Sergey">
-        <preConditions onFail="HALT">
+        <preConditions onFail="MARK_RAN">
             <tableExists tableName="krrg_settings"/>
             <tableExists tableName="krrg_setting_groups"/>
             <sqlCheck expectedResult="1">
@@ -124,7 +141,5 @@
                 );
             ]]></sql>
         </rollback>
-
-
     </changeSet>
 </databaseChangeLog>
