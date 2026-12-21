@@ -1,7 +1,9 @@
 package ru.kryuch.krtg.searcher.dto.employee;
 
 import lombok.Data;
-import org.springframework.format.annotation.DateTimeFormat;
+import ru.kryuch.krtg.searcher.dto.employee.resume.EmployeeResumeEducationDto;
+import ru.kryuch.krtg.searcher.dto.employee.resume.EmployeeResumeLanguageDto;
+import ru.kryuch.krtg.searcher.dto.employee.resume.EmployeeResumeProfileDto;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -18,8 +20,8 @@ public class EmployeeResumeDto {
     private String city;
     private String state;
     private List<EmployeeContactDto> contacts;
-    private List <EmployeeLanguageDto> languages;
-    private List <EmployeeProfileDto> profiles;
-    private List <EmployeeEducationDto> educations;
+    private List<EmployeeResumeLanguageDto> languages;
+    private List<EmployeeResumeProfileDto> profiles;
+    private List<EmployeeResumeEducationDto> educations;
 
 }

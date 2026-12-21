@@ -195,3 +195,85 @@
     flex: 1 1 auto;
     min-width: 0;
 }
+.employee-actions,
+#resume-import .dialog-buttons {
+    display: flex;
+    align-items: center;
+}
+
+#resume-import {
+    width: min(620px, 95vw);
+}
+
+#resume-import textarea {
+    width: 100%;
+    resize: vertical;
+    background: #f6f6f6;
+}
+
+#resume-import .dialog-buttons {
+    justify-content: flex-end;
+}
+
+.employee-save-actions {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.employee-save-actions .save {
+    margin-top: 0;
+}
+
+.export-menu {
+    position: relative;
+}
+
+.export-menu summary.export-toggle {
+    display: inline-block;
+    box-sizing: border-box;
+    height: 28px;
+    line-height: 26px;
+    padding: 0 15px !important;
+    color: #fff;
+    font-size: 11pt;
+    cursor: pointer;
+    border-radius: 6px;
+    border-bottom: 2px solid #466502;
+    background: linear-gradient(to bottom, #82b319, #6b9215);
+    list-style: none;
+    width: fit-content;
+}
+
+.export-menu summary.export-toggle::-webkit-details-marker {
+    display: none;
+}
+
+.export-menu summary.export-toggle:hover {
+    background: linear-gradient(to top, #82b319, #6b9215);
+}
+
+.export-menu-list {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    z-index: 100;
+    min-width: 110px;
+    padding: 4px 0;
+    background: #fff;
+    border: 1px solid #c0bdba;
+    border-radius: 6px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, .15);
+}
+
+.export-menu-list a {
+    display: block;
+    padding: 6px 14px;
+    color: #333;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.export-menu-list a:hover {
+    background: #eef3e2;
+}

@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import ru.kryuch.krtg.searcher.dto.resume.ResumeDto;
+import ru.kryuch.krtg.searcher.dto.employee.EmployeeResumeDto;
 import ru.kryuch.krtg.searcher.service.employee.EmployeeResumeBuilderService;
 
 @RestController
@@ -20,8 +20,8 @@ public class EmployeeResumeBuilderController {
 
     @PostMapping(value = "/from-skills", consumes = MediaType.APPLICATION_JSON_VALUE,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResumeDto buildFromSkills(@Valid @RequestBody SkillsRequest request) {
-        return employeeResumeBuilderService.serializeToResumeDto(request.skills());
+    public EmployeeResumeDto buildFromSkills(@Valid @RequestBody SkillsRequest request) {
+        return employeeResumeBuilderService.parseResume(request.skills());
     }
 
     public record SkillsRequest(@NotBlank String skills) {

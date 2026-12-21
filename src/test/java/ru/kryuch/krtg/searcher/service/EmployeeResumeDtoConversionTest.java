@@ -13,7 +13,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import ru.kryuch.krtg.searcher.config.DocumentTemplateConfig;
 import ru.kryuch.krtg.searcher.dto.resume.ResumeDocument;
-import ru.kryuch.krtg.searcher.dto.resume.ResumeDto;
+import ru.kryuch.krtg.searcher.dto.employee.EmployeeResumeDto;
 import ru.kryuch.krtg.searcher.exception.UnsupportedFormatException;
 import ru.kryuch.krtg.searcher.helper.generator.DocxGenerator;
 import ru.kryuch.krtg.searcher.helper.generator.DocumentGenerator;
@@ -44,9 +44,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /**
- * Проверяет полный путь ResumeDto -> HTML -> DOCX/PDF на файле из корня проекта.
+ * Проверяет полный путь EmployeeResumeDto -> HTML -> DOCX/PDF на файле из корня проекта.
  */
-class ResumeDtoConversionTest {
+class EmployeeResumeDtoConversionTest {
 
     private static final Path PROJECT_ROOT = Path.of("").toAbsolutePath();
     private static final Path EXAMPLE_JSON = PROJECT_ROOT.resolve("example.json");
@@ -78,7 +78,7 @@ class ResumeDtoConversionTest {
     }
 
     @Test
-    void exampleJsonIsASchemaAndCannotBeParsedAsResumeDto() throws Exception {
+    void exampleJsonIsASchemaAndCannotBeParsedAsEmployeeResumeDto() throws Exception {
         assumeTrue(Files.exists(EXAMPLE_JSON), "example.json не найден в корне проекта — тест пропущен");
 
         JsonNode schema = objectMapper.readTree(EXAMPLE_JSON.toFile());
@@ -87,16 +87,17 @@ class ResumeDtoConversionTest {
         assertTrue(schema.has("$defs"), "example.json содержит определения JSON Schema");
         assertTrue(schema.path("required").isArray());
 
-        // В файле лежит схема, а не экземпляр резюме: $schema/title/$defs и т.п. не являются полями ResumeDto.
+        // В файле лежит схема, а не экземпляр резюме: $schema/title/$defs и т.п. не являются полями EmployeeResumeDto.
         assertThrows(UnrecognizedPropertyException.class,
-                () -> objectMapper.readValue(EXAMPLE_JSON.toFile(), ResumeDto.class));
+                () -> objectMapper.readValue(EXAMPLE_JSON.toFile(), EmployeeResumeDto.class));
     }
 
     @Test
     void convertsSchemaValidResumeJsonToDocx() throws Exception {
-        ResumeDto resume = readFixture();
-        assertEquals(1, resume.getSchemaVersion());
-        assertNotNull(resume.getPerson());
+        EmployeeResumeDto resume = readFixture();
+        assertEquals("Иванов", resume.getLastName());
+        assertEquals("Английский", resume.getLanguages().get(0).getLanguage());
+        assertEquals("test@example.org", resume.getContacts().get(0).getValue());
 
         GeneratedDocument document = service.generateDocument(
                 ResumeDocument.from(resume), DocumentFormat.DOCX);
@@ -112,16 +113,15 @@ class ResumeDtoConversionTest {
         writeArtifact("resume.docx.txt", text.getBytes(StandardCharsets.UTF_8));
 
         assertTrue(text.contains("Иванов Алексей Сергеевич"), text);
-        assertTrue(text.contains("18.03.1995 · Мужчина · Россия"), text);
+        assertTrue(text.contains("18.03.1995 · Мужской · Россия · Москва"), text);
         assertTrue(text.contains("ОБРАЗОВАНИЕ"), text);
         assertTrue(text.contains("Московский государственный университет"), text);
         assertTrue(text.contains("Бакалавриат, Прикладная информатика"), text);
         assertTrue(text.contains("2013 — 2017"), text);
         assertTrue(text.contains("Java · Senior"), text);
         assertTrue(text.contains("Навыки"), text);
-        assertTrue(text.contains("5/5"), text);
-        assertTrue(text.contains("(язык программирования)"), text);
-        assertTrue(text.contains("(фреймворк)"), text);
+        assertTrue(text.contains("Работа в команде"), text);
+        assertTrue(text.contains("Scrum"), text);
         assertTrue(text.contains("Проекты"), text);
         assertTrue(text.contains("Сбертех — Ведущий разработчик"), text);
         assertTrue(text.contains("02.2022 — наст. время"), text);
@@ -133,7 +133,7 @@ class ResumeDtoConversionTest {
 
     @Test
     void convertsSchemaValidResumeJsonToPdfForCrossCheck() throws Exception {
-        ResumeDto resume = readFixture();
+        EmployeeResumeDto resume = readFixture();
 
         GeneratedDocument document = service.generateDocument(
                 ResumeDocument.from(resume), DocumentFormat.PDF);
@@ -155,7 +155,7 @@ class ResumeDtoConversionTest {
     @Test
     void emptyResumeIsConvertedWithFallbackTitle() throws Exception {
         GeneratedDocument document = service.generateDocument(
-                ResumeDocument.from(new ResumeDto()), DocumentFormat.DOCX);
+                ResumeDocument.from(new EmployeeResumeDto()), DocumentFormat.DOCX);
 
         String text = extractDocxText(document.content());
         assertTrue(text.contains("Резюме"), text);
@@ -167,10 +167,10 @@ class ResumeDtoConversionTest {
         assertThrows(UnsupportedFormatException.class, () -> DocumentFormat.from("doc"));
     }
 
-    private ResumeDto readFixture() throws IOException {
+    private EmployeeResumeDto readFixture() throws IOException {
         try (InputStream input = getClass().getResourceAsStream(FIXTURE)) {
             assertNotNull(input, "Не найден тестовый ресурс " + FIXTURE);
-            return objectMapper.readValue(input, ResumeDto.class);
+            return objectMapper.readValue(input, EmployeeResumeDto.class);
         }
     }
 

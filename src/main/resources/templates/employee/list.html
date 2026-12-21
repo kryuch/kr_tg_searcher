@@ -1,6 +1,42 @@
 <div class="icontent">
 
-    <a class="save itemsbutton" type="submit" th:href="@{/employees/add}">Добавить</a>
+    <link th:href="@{/css/employee.css}" rel="stylesheet"/>
+    <div class="employee-actions">
+        <a class="save itemsbutton" th:href="@{/employees/add}">Добавить</a>
+        <a class="save itemsbutton" href="#resume-import" id="open-resume-import" aria-haspopup="dialog">Импорт</a>
+    </div>
+
+    <form id="resume-import" class="dictionary-dialog" style="display:none"
+          th:action="@{/employees/import}" method="post" aria-labelledby="resume-import-title">
+        <h3 id="resume-import-title" class="dict-title">Импорт резюме</h3>
+        <label for="resume-text">Текст резюме</label>
+        <textarea id="resume-text" class="form-control" name="text" rows="12" required
+                  placeholder="Вставьте текст резюме"></textarea>
+        <p class="help-block">При сохранении текст будет отправлен в DeepSeek для разбора.</p>
+        <div class="dialog-buttons">
+            <button class="save" type="submit">Сохранить</button>
+            <button type="reset">Отмена</button>
+        </div>
+    </form>
+    <script>
+        $('#open-resume-import').on('click', function (event) {
+            event.preventDefault();
+            Fancybox.show([{src: '#resume-import', type: 'inline'}]);
+        });
+        $('#resume-import').on('reset', function () {
+            Fancybox.close();
+        }).on('submit', function (event) {
+            const text = this.elements.text;
+            if (!text.value.trim()) {
+                event.preventDefault();
+                text.value = '';
+                text.reportValidity();
+                return;
+            }
+            $(this).find('button').prop('disabled', true);
+            $(this).find('[type=submit]').text('Обработка…');
+        });
+    </script>
 
     <table class="list">
         <thead>

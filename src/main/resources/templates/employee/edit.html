@@ -117,7 +117,16 @@
         </div>
 
         <br/>
-        <button class="save" type="submit">Сохранить</button>
+        <div class="employee-save-actions">
+            <button class="save" type="submit">Сохранить</button>
+            <details class="export-menu" th:if="${employee.id != null}">
+                <summary class="save export-toggle">Экспорт</summary>
+                <div class="export-menu-list">
+                    <a th:href="@{/employees/{id}/export(id=${employee.id}, format='pdf')}">PDF</a>
+                    <a th:href="@{/employees/{id}/export(id=${employee.id}, format='docx')}">DOCX</a>
+                </div>
+            </details>
+        </div>
 
         <template id="skill-options-template">
             <option th:each="s : ${skills}"
