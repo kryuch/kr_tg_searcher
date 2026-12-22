@@ -36,7 +36,6 @@ public abstract class EmployeeMapper implements TMapper<EmployeeEntity, Employee
     @Mapping(target = "languages", source = "languages", qualifiedByName = "languagesToDto")
     public abstract EmployeeDto fromEntity(EmployeeEntity entity);
 
-    // contacts, languages, profiles и educations собирает и синхронизирует EmployeeHelper
     @Override
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "createdAt", ignore = true)

@@ -5,8 +5,11 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
 import ru.kryuch.krtg.searcher.dto.EmployeeDto;
 import ru.kryuch.krtg.searcher.dto.employee.EmployeeContactDto;
+import ru.kryuch.krtg.searcher.dto.employee.EmployeeEducationDto;
 import ru.kryuch.krtg.searcher.dto.employee.EmployeeLanguageDto;
+import ru.kryuch.krtg.searcher.dto.employee.EmployeeProfileDto;
 import ru.kryuch.krtg.searcher.dto.employee.EmployeeResumeDto;
+import ru.kryuch.krtg.searcher.dto.employee.profile.EmployeeProfileProjectDto;
 import ru.kryuch.krtg.searcher.entity.EmployeeEntity;
 import ru.kryuch.krtg.searcher.entity.employee.EmployeeContactEntity;
 import ru.kryuch.krtg.searcher.entity.employee.EmployeeEducationEntity;
@@ -15,20 +18,27 @@ import ru.kryuch.krtg.searcher.entity.employee.EmployeeProfileEntity;
 import ru.kryuch.krtg.searcher.entity.employee.EmployeeProfileProjectEntity;
 import ru.kryuch.krtg.searcher.exception.BusinessException;
 import ru.kryuch.krtg.searcher.mapper.EmployeeMapper;
+import ru.kryuch.krtg.searcher.mapper.employee.EmployeeEducationMapper;
+import ru.kryuch.krtg.searcher.mapper.employee.EmployeeProfileMapper;
+import ru.kryuch.krtg.searcher.mapper.employee.EmployeeProfileProjectMapper;
 import ru.kryuch.krtg.searcher.mapper.employee.EmployeeResumeMapper;
 import ru.kryuch.krtg.searcher.repository.EmployeeRepository;
 import ru.kryuch.krtg.searcher.repository.location.LocationCityRepository;
 import ru.kryuch.krtg.searcher.repository.location.LocationLanguageRepository;
 import ru.kryuch.krtg.searcher.repository.location.LocationStateRepository;
 
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.BiConsumer;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import static org.springframework.util.StringUtils.hasText;
@@ -40,6 +50,9 @@ public class EmployeeHelper {
     private final ResumeReferences resumeReferences;
     private final EmployeeMapper employeeMapper;
     private final EmployeeResumeMapper employeeResumeMapper;
+    private final EmployeeProfileMapper employeeProfileMapper;
+    private final EmployeeProfileProjectMapper employeeProfileProjectMapper;
+    private final EmployeeEducationMapper employeeEducationMapper;
     private final LocationStateRepository locationStateRepository;
     private final LocationCityRepository locationCityRepository;
     private final LocationLanguageRepository locationLanguageRepository;
@@ -56,19 +69,14 @@ public class EmployeeHelper {
             entity = employeeMapper.toEntity(dto);
         } else {
             EmployeeEntity existing = employeeRepository.findById(dto.getId()).orElseThrow();
-            Set<EmployeeProfileEntity> profilesBefore = existing.getProfiles();
-            Set<EmployeeEducationEntity> educationsBefore = existing.getEducations();
 
+            // mergeToEntity не должен трогать profiles и educations (в маппере они ignore):
+            // иначе MapStruct подменяет управляемые записи новыми объектами из DTO, и изменения
+            // в них (в том числе в проектах профиля) теряются. Коллекции синхронизируются на месте.
+            // null в DTO означает «не менять».
             entity = employeeMapper.mergeToEntity(dto, existing);
-
-            // Если в DTO profiles/educations == null, MapStruct обнуляет коллекцию. Для orphanRemoval
-            // это ошибка при flush, поэтому возвращаем прежнюю коллекцию: null означает «не менять».
-            if (entity.getProfiles() == null) {
-                entity.setProfiles(profilesBefore);
-            }
-            if (entity.getEducations() == null) {
-                entity.setEducations(educationsBefore);
-            }
+            syncProfiles(entity, dto.getProfiles());
+            syncEducations(entity, dto.getEducations());
         }
 
         entity.setCitizenship(locationStateRepository.findById(dto.getCitizenshipId()).orElseThrow());
@@ -117,6 +125,114 @@ public class EmployeeHelper {
         linkEducations(entity);
 
         return entity;
+    }
+
+    /**
+     * Приводит профили существующего сотрудника к списку из DTO по id: профиль с совпавшим id
+     * обновляется на месте (вместе с проектами), отсутствующие в DTO удаляются, профили без id создаются.
+     * null в DTO означает «не менять», пустой список — «удалить все».
+     */
+    private void syncProfiles(EmployeeEntity employee, List<EmployeeProfileDto> dtos) {
+        if (dtos == null) {
+            return;
+        }
+        if (employee.getProfiles() == null) {
+            employee.setProfiles(new HashSet<>());
+        }
+        syncById(employee.getProfiles(), dtos,
+            EmployeeProfileDto::getId, EmployeeProfileEntity::getId,
+            dto -> {
+                EmployeeProfileEntity profile = employeeProfileMapper.toEntity(dto);
+                profile.setEmployee(employee); // profile у проектов проставит linkProfiles
+                return profile;
+            },
+            (dto, profile) -> {
+                employeeProfileMapper.mergeToEntity(dto, profile); // projects маппер игнорирует
+                syncProjects(profile, dto.getProjects());
+            });
+    }
+
+    /**
+     * Приводит проекты профиля к списку из DTO по id (правила те же, что у syncProfiles).
+     */
+    private void syncProjects(EmployeeProfileEntity profile, List<EmployeeProfileProjectDto> dtos) {
+        if (dtos == null) {
+            return;
+        }
+        if (profile.getProjects() == null) {
+            profile.setProjects(new HashSet<>());
+        }
+        syncById(profile.getProjects(), dtos,
+            EmployeeProfileProjectDto::getId, EmployeeProfileProjectEntity::getId,
+            dto -> {
+                EmployeeProfileProjectEntity project = employeeProfileProjectMapper.toEntity(dto);
+                project.setProfile(profile);
+                return project;
+            },
+            employeeProfileProjectMapper::mergeToEntity);
+    }
+
+    /**
+     * Приводит образование существующего сотрудника к списку из DTO по id (правила те же, что у syncProfiles).
+     */
+    private void syncEducations(EmployeeEntity employee, List<EmployeeEducationDto> dtos) {
+        if (dtos == null) {
+            return;
+        }
+        if (employee.getEducations() == null) {
+            employee.setEducations(new HashSet<>());
+        }
+        syncById(employee.getEducations(), dtos,
+            EmployeeEducationDto::getId, EmployeeEducationEntity::getId,
+            dto -> {
+                EmployeeEducationEntity education = employeeEducationMapper.toEntity(dto);
+                education.setEmployee(employee);
+                return education;
+            },
+            employeeEducationMapper::mergeToEntity);
+    }
+
+    /**
+     * Приводит коллекцию сущностей к списку из DTO по id, не заменяя управляемые экземпляры:
+     * записи с совпавшим id обновляются на месте, отсутствующие в DTO удаляются (orphanRemoval),
+     * записи без id создаются. Id, которого нет в текущей коллекции, считается ошибкой.
+     */
+    private <D, E> void syncById(Set<E> current, List<D> dtos,
+                                 Function<D, Long> dtoId, Function<E, Long> entityId,
+                                 Function<D, E> create, BiConsumer<D, E> update) {
+        Map<Long, E> byId = new HashMap<>();
+        for (E entity : current) {
+            if (entityId.apply(entity) != null) {
+                byId.put(entityId.apply(entity), entity);
+            }
+        }
+
+        Map<D, E> matched = new IdentityHashMap<>();
+        Set<E> keep = Collections.newSetFromMap(new IdentityHashMap<>());
+        for (D dto : dtos) {
+            Long id = dtoId.apply(dto);
+            if (id == null) {
+                continue;
+            }
+            E entity = byId.get(id);
+            if (entity == null) {
+                throw new BusinessException("Запись с id=" + id + " не принадлежит этому сотруднику");
+            }
+            matched.put(dto, entity);
+            keep.add(entity);
+        }
+
+        // удаляем до изменения полей: пока hashCode записей в множестве не изменился
+        current.removeIf(entity -> !keep.contains(entity));
+
+        for (D dto : dtos) {
+            E entity = matched.get(dto);
+            if (entity == null) {
+                current.add(create.apply(dto));
+            } else {
+                update.accept(dto, entity);
+            }
+        }
     }
 
     /**

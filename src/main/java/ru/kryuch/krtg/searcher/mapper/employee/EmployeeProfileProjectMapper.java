@@ -15,7 +15,10 @@ import ru.kryuch.krtg.searcher.mapper.TMapper;
 import ru.kryuch.krtg.searcher.repository.OrganisationRepository;
 import ru.kryuch.krtg.searcher.repository.development.DevelopmentRoleRepository;
 
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Comparator;
+import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -51,6 +54,18 @@ public abstract class EmployeeProfileProjectMapper extends EmployeeBaseElementMa
     @Mapping(target = "skills", expression = "java(getSkills(dto.getSkillIds()))")
     public abstract EmployeeProfileProjectEntity mergeToEntity(
         EmployeeProfileProjectDto dto, @MappingTarget EmployeeProfileProjectEntity entity);
+
+    @AfterMapping
+    public void afterFromEntityList(@MappingTarget List<EmployeeProfileProjectDto> dtos,
+                                    Collection<EmployeeProfileProjectEntity> entities) {
+        if (dtos == null || dtos.size() < 2) {
+            return;
+        }
+        dtos.sort(Comparator.comparing(
+            EmployeeProfileProjectDto::getEndAt,
+            Comparator.nullsLast(Comparator.reverseOrder())
+        ));
+    }
 
     @AfterMapping
     protected void afterToEntity(@MappingTarget EmployeeProfileProjectEntity entity, EmployeeProfileProjectDto dto) {
