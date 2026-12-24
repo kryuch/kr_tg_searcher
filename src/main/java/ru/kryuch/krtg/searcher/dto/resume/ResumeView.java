@@ -4,8 +4,10 @@ import ru.kryuch.krtg.searcher.dto.employee.EmployeeResumeDto;
 import ru.kryuch.krtg.searcher.dto.employee.resume.EmployeeResumeEducationDto;
 import ru.kryuch.krtg.searcher.dto.employee.resume.EmployeeResumeProfileDto;
 import ru.kryuch.krtg.searcher.dto.employee.resume.profile.EmployeeResumeProfileProjectDto;
+import ru.kryuch.krtg.searcher.util.ProjectOrder;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Collection;
 import java.util.List;
@@ -47,18 +49,6 @@ public record ResumeView(
         );
     }
 
-    public boolean isMetaVisible() {
-        return !isBlank(meta);
-    }
-
-    public boolean isEducationVisible() {
-        return !education.isEmpty();
-    }
-
-    public boolean isProfilesVisible() {
-        return !profiles.isEmpty();
-    }
-
     private static EducationView toEducationView(EmployeeResumeEducationDto education) {
         return new EducationView(
                 defaultIfBlank(education.getUniversity(), FALLBACK_EDUCATION),
@@ -75,7 +65,12 @@ public record ResumeView(
         return new ProfileView(
                 defaultIfBlank(title, FALLBACK_PROFILE),
                 mapList(profile.getSkills(), String::trim),
-                mapList(profile.getProjects(), ResumeView::toProjectView)
+                Stream.ofNullable(profile.getProjects())
+                        .flatMap(Collection::stream)
+                        .filter(Objects::nonNull)
+                        .sorted(new ProjectOrder())
+                        .map(ResumeView::toProjectView)
+                        .toList()
         );
     }
 
@@ -175,5 +170,22 @@ public record ResumeView(
         public boolean isTechnologiesVisible() {
             return !isBlank(technologies);
         }
+    }
+
+    public record ProjectTimeline(LocalDateTime startDate, LocalDateTime endDate) implements Comparable<ProjectTimeline> {
+        @Override
+        public int compareTo(ProjectTimeline other) {
+            if (this.startDate == null && other.startDate == null) {
+                return 0;
+            }
+            if (this.startDate == null) {
+                return 1;
+            }
+            if (other.startDate == null) {
+                return -1;
+            }
+            return this.startDate.compareTo(other.startDate);
+        }
+
     }
 }

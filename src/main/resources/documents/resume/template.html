@@ -90,9 +90,9 @@
 <body>
 
 <h1 th:text="${view.fullName}">Иванова Мария</h1>
-<p class="meta" th:if="${view.metaVisible}" th:text="${view.meta}">12.05.1990 · Женщина · Россия</p>
+<p class="meta" th:if="${!#strings.isEmpty(view.meta)}" th:text="${view.meta}">12.05.1990 · Женщина · Россия</p>
 
-<div th:if="${view.educationVisible}">
+<div th:if="${!#lists.isEmpty(view.education)}">
     <h2>ОБРАЗОВАНИЕ</h2>
     <div class="entry" th:each="item : ${view.education}">
         <div class="entry-title">
