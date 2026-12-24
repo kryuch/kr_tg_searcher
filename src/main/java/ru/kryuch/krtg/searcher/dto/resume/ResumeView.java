@@ -7,7 +7,6 @@ import ru.kryuch.krtg.searcher.dto.employee.resume.profile.EmployeeResumeProfile
 import ru.kryuch.krtg.searcher.util.ProjectOrder;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Collection;
 import java.util.List;
@@ -172,20 +171,17 @@ public record ResumeView(
         }
     }
 
-    public record ProjectTimeline(LocalDateTime startDate, LocalDateTime endDate) implements Comparable<ProjectTimeline> {
-        @Override
-        public int compareTo(ProjectTimeline other) {
-            if (this.startDate == null && other.startDate == null) {
-                return 0;
-            }
-            if (this.startDate == null) {
-                return 1;
-            }
-            if (other.startDate == null) {
-                return -1;
-            }
-            return this.startDate.compareTo(other.startDate);
-        }
-
+    // Методы для вьюшки
+    public boolean isMetaVisible() {
+        return !isBlank(meta);
     }
+
+    public boolean isEducationVisible() {
+        return !education.isEmpty();
+    }
+
+    public boolean isProfilesVisible() {
+        return !profiles.isEmpty();
+    }
+
 }
