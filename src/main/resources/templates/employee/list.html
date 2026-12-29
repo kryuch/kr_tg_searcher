@@ -1,10 +1,6 @@
 <div class="icontent">
 
     <link th:href="@{/css/employee.css}" rel="stylesheet"/>
-    <div class="employee-actions">
-        <a class="save itemsbutton" th:href="@{/employees/add}">Добавить</a>
-        <a class="save itemsbutton" href="#resume-import" id="open-resume-import" aria-haspopup="dialog">Импорт</a>
-    </div>
 
     <form id="resume-import" class="dictionary-dialog" style="display:none"
           th:action="@{/employees/import}" method="post" aria-labelledby="resume-import-title">
@@ -64,6 +60,9 @@
         </tbody>
     </table>
 
-    <a class="save itemsbutton" type="submit" th:href="@{/employees/add}">Добавить</a>
+    <div class="employee-actions">
+        <a class="save" th:href="@{/employees/add}">Добавить</a>
+        <a class="save" href="#resume-import" id="open-resume-import" aria-haspopup="dialog">Импорт</a>
+    </div>
 
 </div>

@@ -20,6 +20,7 @@ import ru.kryuch.krtg.searcher.helper.generator.DocumentGenerator;
 import ru.kryuch.krtg.searcher.helper.generator.PdfGenerator;
 import ru.kryuch.krtg.searcher.helper.generator.ResumeFontProvider;
 import ru.kryuch.krtg.searcher.type.DocumentFormat;
+import ru.kryuch.krtg.searcher.type.ResumeTemplate;
 import ru.kryuch.krtg.searcher.util.generator.DocumentRenderer;
 import ru.kryuch.krtg.searcher.util.generator.GeneratedDocument;
 import ru.kryuch.krtg.searcher.util.generator.HtmlDocumentRenderer;
@@ -149,6 +150,68 @@ class EmployeeResumeDtoConversionTest {
             assertTrue(text.contains("Иванов Алексей Сергеевич"), text);
             assertTrue(text.contains("Java · Senior"), text);
             assertTrue(text.contains("Сбертех — Ведущий разработчик"), text);
+        }
+    }
+
+    @Test
+    void convertsSchemaValidResumeJsonToSkillStaffDocx() throws Exception {
+        EmployeeResumeDto resume = readFixture();
+
+        GeneratedDocument document = service.generateDocument(
+                ResumeDocument.from(resume, ResumeTemplate.SKILLSTAFF), DocumentFormat.DOCX);
+
+        assertFalse(document.content().length == 0);
+        assertValidDocxPackage(document.content());
+
+        String text = extractDocxText(document.content());
+        writeArtifact("resume-skillstaff.docx", document.content());
+        writeArtifact("resume-skillstaff.docx.txt", text.getBytes(StandardCharsets.UTF_8));
+
+        assertTrue(text.contains("Иванов Алексей Сергеевич"), text);
+        assertTrue(text.contains("Специализация: Java"), text);
+        assertTrue(text.contains("Грейд: Senior"), text);
+        assertTrue(text.contains("Дата рождения: 18.03.1995"), text);
+        assertTrue(text.contains("Пол: Мужской"), text);
+        assertTrue(text.contains("Город: Россия, Москва"), text);
+        assertTrue(text.contains("Гражданство: Россия"), text);
+        assertTrue(text.contains("Ключевые навыки"), text);
+        assertTrue(text.contains("Работа в команде"), text);
+        assertTrue(text.contains("Scrum"), text);
+        assertTrue(text.contains("Опыт работы"), text);
+        assertTrue(text.contains("Проект: Сбертех"), text);
+        assertTrue(text.contains("Период работы: Февраль 2022 – по наст. время"), text);
+        assertTrue(text.contains("Роль в проекте: Ведущий разработчик"), text);
+        assertTrue(text.contains("Обязанности в проекте:"), text);
+        assertTrue(text.contains("Разрабатывал сервисы обработки заявок"), text);
+        assertTrue(text.contains("Стек на проекте: Java, Spring Boot, PostgreSQL, Kafka"), text);
+        assertTrue(text.contains("Проект: Тинькофф"), text);
+        assertTrue(text.contains("Период работы: Июнь 2019 – Январь 2022"), text);
+        assertTrue(text.contains("Роль в проекте: Java-разработчик"), text);
+        assertTrue(text.contains("Образование"), text);
+        assertTrue(text.contains("Высшее:"), text);
+        assertTrue(text.contains("Московский государственный университет, 2017 г, Прикладная информатика"), text);
+        assertTrue(text.contains("Знание языков"), text);
+        assertTrue(text.contains("Английский – B2"), text);
+    }
+
+    @Test
+    void convertsSchemaValidResumeJsonToSkillStaffPdf() throws Exception {
+        EmployeeResumeDto resume = readFixture();
+
+        GeneratedDocument document = service.generateDocument(
+                ResumeDocument.from(resume, ResumeTemplate.SKILLSTAFF), DocumentFormat.PDF);
+
+        assertFalse(document.content().length == 0);
+        writeArtifact("resume-skillstaff.pdf", document.content());
+
+        try (PDDocument pdf = PDDocument.load(document.content())) {
+            String text = new PDFTextStripper().getText(pdf);
+            writeArtifact("resume-skillstaff.pdf.txt", text.getBytes(StandardCharsets.UTF_8));
+
+            assertTrue(text.contains("Иванов Алексей Сергеевич"), text);
+            assertTrue(text.contains("Специализация: Java"), text);
+            assertTrue(text.contains("Проект: Сбертех"), text);
+            assertTrue(text.contains("Английский – B2"), text);
         }
     }
 

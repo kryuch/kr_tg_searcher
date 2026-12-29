@@ -98,6 +98,30 @@ class ResumeControllerTest {
         }
     }
 
+    @Test
+    void generatesSkillStaffDocxWhenTemplateSelected() throws Exception {
+        String resumeJson = readFixture();
+
+        MvcResult result = mockMvc.perform(post("/api/resume")
+                        .param("format", "docx")
+                        .param("template", "skillstaff")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(resumeJson))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        byte[] docx = result.getResponse().getContentAsByteArray();
+        assertFalse(docx.length == 0);
+        try (XWPFDocument document = new XWPFDocument(new ByteArrayInputStream(docx));
+             XWPFWordExtractor extractor = new XWPFWordExtractor(document)) {
+            String text = extractor.getText();
+            assertTrue(text.contains("Специализация: Java"), text);
+            assertTrue(text.contains("Ключевые навыки"), text);
+            assertTrue(text.contains("Проект: Сбертех"), text);
+            assertTrue(text.contains("Период работы: Февраль 2022 – по наст. время"), text);
+        }
+    }
+
     private byte[] generate(String resumeJson, String format, String expectedFilename) throws Exception {
         MvcResult result = mockMvc.perform(post("/api/resume")
                         .param("format", format)
