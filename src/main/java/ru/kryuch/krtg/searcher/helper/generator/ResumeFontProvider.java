@@ -26,7 +26,8 @@ import java.util.stream.Stream;
 @Slf4j
 public class ResumeFontProvider {
 
-    private static final String FONT_FAMILY = "Arial";
+    private static final String SANS_FONT_FAMILY = "Arial";
+    private static final String SERIF_FONT_FAMILY = "Times New Roman";
     private static final String FONT_PATTERN = "classpath*:resume/fonts/*.ttf";
 
     private Path resourceDirectory;
@@ -72,11 +73,19 @@ public class ResumeFontProvider {
             try {
                 BaseFont baseFont = BaseFont.createFont(
                         fontFile.toString(), BaseFont.IDENTITY_H, BaseFont.EMBEDDED);
-                fontResolver.addFont(baseFont, fontFile.toString(), FONT_FAMILY);
+                fontResolver.addFont(baseFont, fontFile.toString(), resolveFamily(fontFile));
             } catch (Exception e) {
                 throw new IOException("Failed to register resume font " + fontFile, e);
             }
         }
+    }
+
+    private String resolveFamily(Path fontFile) {
+        String fileName = fontFile.getFileName().toString().toLowerCase(Locale.ROOT);
+        if (fileName.startsWith("liberationserif")) {
+            return SERIF_FONT_FAMILY;
+        }
+        return SANS_FONT_FAMILY;
     }
 
     public String getBaseUri() {

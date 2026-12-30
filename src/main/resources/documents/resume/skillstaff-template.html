@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
+    <title th:text="${view.fullName}">Резюме</title>
+    <style type="text/css">
+        @page {
+            size: A4;
+            margin: 20mm 15mm 20mm 30mm;
+        }
+
+        body {
+            font-family: "Times New Roman", "Liberation Serif", serif;
+            font-size: 11pt;
+            color: #000000;
+            line-height: 1.08;
+            margin: 0;
+        }
+
+        p {
+            font-family: "Times New Roman", "Liberation Serif", serif;
+            font-size: 11pt;
+            color: #000000;
+            margin: 0 0 8pt 0;
+            line-height: 1.08;
+        }
+
+        h1 {
+            font-family: "Times New Roman", "Liberation Serif", serif;
+            font-size: 14pt;
+            font-weight: bold;
+            color: #000000;
+            margin: 0 0 8pt 0;
+            line-height: 1.08;
+        }
+
+        h2 {
+            font-family: "Times New Roman", "Liberation Serif", serif;
+            font-size: 16pt;
+            font-weight: normal;
+            color: #2F5496;
+            margin: 12pt 0 5pt 0;
+            line-height: 1.08;
+        }
+
+        .label {
+            font-weight: bold;
+        }
+
+        .period {
+            font-style: italic;
+        }
+
+        .period .label {
+            font-weight: bold;
+            font-style: italic;
+        }
+
+        .project-title {
+            font-weight: bold;
+        }
+
+        .project + .project {
+            margin-top: 16pt;
+        }
+
+        .multiline {
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+
+<h1 style="font-family: 'Times New Roman', serif; font-size: 14pt; font-weight: bold; color: #000000; margin: 0 0 8pt 0; line-height: 1.08;"
+    th:text="${view.fullName}">Имя Фамилия Отчество</h1>
+
+<p th:each="field : ${view.fields}"
+   style="font-family: 'Times New Roman', serif; font-size: 11pt; color: #000000; margin: 0 0 8pt 0; line-height: 1.08;"><span style="font-weight: bold;" th:text="${field.label} + ':'">Специализация:</span><span th:text="' ' + ${field.value}">Бизнес-аналитик</span></p>
+
+<div th:if="${view.skillsVisible}">
+    <h2 style="font-family: 'Times New Roman', serif; font-size: 16pt; font-weight: normal; color: #2F5496; margin: 12pt 0 5pt 0; line-height: 1.08;">Ключевые навыки</h2>
+    <p style="font-family: 'Times New Roman', serif; font-size: 11pt; color: #000000; margin: 0 0 8pt 0; line-height: 1.08;"
+       th:text="${view.skillsText}">BPMN, SQL</p>
+</div>
+
+<div th:if="${view.experienceVisible}">
+    <h2 style="font-family: 'Times New Roman', serif; font-size: 16pt; font-weight: normal; color: #2F5496; margin: 12pt 0 5pt 0; line-height: 1.08;">Опыт работы</h2>
+    <div class="project" th:each="project, projectStat : ${view.projects}">
+        <p class="project-title"
+           style="font-family: 'Times New Roman', serif; font-size: 11pt; font-weight: bold; color: #000000; margin: 0 0 8pt 0; line-height: 1.08;"
+           th:text="'Проект: ' + ${project.title}">Проект: Название</p>
+        <p class="period"
+           th:if="${project.periodVisible}"
+           style="font-family: 'Times New Roman', serif; font-size: 11pt; font-style: italic; color: #000000; margin: 0 0 8pt 0; line-height: 1.08;"><span class="label" style="font-weight: bold; font-style: italic;">Период работы:</span><span style="font-style: italic;" th:text="' ' + ${project.period}">Сентябрь 2020 – по наст. время</span></p>
+        <p th:if="${project.roleVisible}"
+           style="font-family: 'Times New Roman', serif; font-size: 11pt; color: #000000; margin: 0 0 8pt 0; line-height: 1.08;"><span class="label" style="font-weight: bold;">Роль в проекте:</span><span th:text="' ' + ${project.role}">Бизнес-аналитик</span></p>
+        <div th:if="${project.responsibilitiesVisible}">
+            <p class="label"
+               style="font-family: 'Times New Roman', serif; font-size: 11pt; font-weight: bold; color: #000000; margin: 0 0 8pt 0; line-height: 1.08;">Обязанности в проекте:</p>
+            <p class="multiline"
+               style="font-family: 'Times New Roman', serif; font-size: 11pt; color: #000000; margin: 0 0 8pt 0; line-height: 1.08; white-space: pre-wrap;"
+               th:text="${project.responsibilities}">Обязанности</p>
+        </div>
+        <div th:if="${project.achievementsVisible}">
+            <p class="label"
+               style="font-family: 'Times New Roman', serif; font-size: 11pt; font-weight: bold; color: #000000; margin: 0 0 8pt 0; line-height: 1.08;">Достижения на проекте:</p>
+            <p class="multiline"
+               style="font-family: 'Times New Roman', serif; font-size: 11pt; color: #000000; margin: 0 0 8pt 0; line-height: 1.08; white-space: pre-wrap;"
+               th:text="${project.achievements}">Достижения</p>
+        </div>
+        <p th:if="${project.stackVisible}"
+           style="font-family: 'Times New Roman', serif; font-size: 11pt; color: #000000; margin: 0 0 8pt 0; line-height: 1.08;"><span class="label" style="font-weight: bold;">Стек на проекте:</span><span th:text="' ' + ${project.stack}">Java, Spring Boot</span></p>
+        <p th:if="${!projectStat.last}"
+           style="font-family: 'Times New Roman', serif; font-size: 11pt; color: #000000; margin: 0 0 8pt 0; line-height: 1.08;">&#160;</p>
+    </div>
+</div>
+
+<div th:if="${view.educationVisible}">
+    <h2 style="font-family: 'Times New Roman', serif; font-size: 16pt; font-weight: normal; color: #2F5496; margin: 12pt 0 5pt 0; line-height: 1.08;">Образование</h2>
+    <p style="font-family: 'Times New Roman', serif; font-size: 11pt; color: #000000; margin: 0 0 8pt 0; line-height: 1.08;">Высшее:</p>
+    <p th:each="item : ${view.education}"
+       style="font-family: 'Times New Roman', serif; font-size: 11pt; color: #000000; margin: 0 0 8pt 0; line-height: 1.08;"
+       th:text="${item.line}">Московский государственный университет, 2005 г, Прикладная информатика</p>
+</div>
+
+<div th:if="${view.languagesVisible}">
+    <h2 style="font-family: 'Times New Roman', serif; font-size: 16pt; font-weight: normal; color: #2F5496; margin: 12pt 0 5pt 0; line-height: 1.08;">Знание языков</h2>
+    <p th:each="language : ${view.languages}"
+       style="font-family: 'Times New Roman', serif; font-size: 11pt; color: #000000; margin: 0 0 8pt 0; line-height: 1.08;"
+       th:text="${language.line}">Английский – B2</p>
+</div>
+
+</body>
+</html>

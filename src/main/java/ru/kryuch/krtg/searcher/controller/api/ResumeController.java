@@ -18,6 +18,7 @@ import ru.kryuch.krtg.searcher.dto.resume.ResumeDocument;
 import ru.kryuch.krtg.searcher.dto.employee.EmployeeResumeDto;
 import ru.kryuch.krtg.searcher.service.DocumentGeneratorService;
 import ru.kryuch.krtg.searcher.service.EmployeeService;
+import ru.kryuch.krtg.searcher.type.ResumeTemplate;
 import ru.kryuch.krtg.searcher.util.generator.GeneratedDocument;
 
 import java.nio.charset.StandardCharsets;
@@ -41,14 +42,15 @@ public class ResumeController {
     }
 
 
-    // Тестовый эндпоинт: POST /upload/resume?format=pdf|docx
+    // Тестовый эндпоинт: POST /upload/resume?format=pdf|docx&template=krrg|skillstaff
     @PostMapping
     public ResponseEntity<byte[]> generateResume(
         @RequestParam(defaultValue = "pdf") String format,
+        @RequestParam(defaultValue = "krrg") String template,
         @Valid @RequestBody EmployeeResumeDto resume) {
 
         GeneratedDocument document = documentGeneratorService.generateDocument(
-            ResumeDocument.from(resume), format);
+            ResumeDocument.from(resume, ResumeTemplate.from(template)), format);
 
         ContentDisposition contentDisposition = ContentDisposition.attachment()
             .filename("resume." + document.extension(), StandardCharsets.UTF_8)
