@@ -119,13 +119,7 @@
         <br/>
         <div class="employee-save-actions">
             <button class="save" type="button submit">Сохранить</button>
-            <details class="export-menu" th:if="${employee.id != null}">
-                <summary class="save export-toggle">Экспорт</summary>
-                <div class="export-menu-list">
-                    <a th:href="@{/employees/{id}/export(id=${employee.id}, format='pdf')}">PDF</a>
-                    <a th:href="@{/employees/{id}/export(id=${employee.id}, format='docx')}">DOCX</a>
-                </div>
-            </details>
+            <button class="save" type="button" id="open-export-dialog" th:if="${employee.id != null}">Экспорт</button>
         </div>
 
         <template id="skill-options-template">
@@ -359,4 +353,37 @@
             <button type="button" class="bulk-cancel">Отмена</button>
         </div>
     </div>
+
+    <div id="export-dialog" class="dictionary-dialog" style="display:none" aria-labelledby="export-dialog-title">
+        <h3 id="export-dialog-title" class="dict-title">Экспорт резюме</h3>
+        <form th:if="${employee.id != null}"
+              th:action="@{/employees/{id}/export(id=${employee.id})}" method="get">
+            <label for="export-template">Формат резюме</label>
+            <select id="export-template" name="template">
+                <option value="krrg" selected>Krrg (текущий)</option>
+                <option value="skillstaff">SkillStaff</option>
+            </select>
+            <label for="export-format">Формат файла</label>
+            <select id="export-format" name="format">
+                <option value="pdf" selected>PDF</option>
+                <option value="docx">DOCX</option>
+            </select>
+            <div class="dialog-buttons">
+                <button type="submit" class="button save">Скачать</button>
+                <button type="button" class="button export-cancel">Отмена</button>
+            </div>
+        </form>
+    </div>
+    <script>
+        $('#open-export-dialog').on('click', function (event) {
+            event.preventDefault();
+            Fancybox.show([{src: '#export-dialog', type: 'inline'}]);
+        });
+        $('#export-dialog .export-cancel').on('click', function () {
+            Fancybox.close();
+        });
+        $('#export-dialog').on('submit', function () {
+            Fancybox.close();
+        });
+    </script>
 </div>

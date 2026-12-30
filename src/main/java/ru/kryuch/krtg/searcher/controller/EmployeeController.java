@@ -23,6 +23,7 @@ import ru.kryuch.krtg.searcher.service.DocumentGeneratorService;
 import ru.kryuch.krtg.searcher.service.EmployeeService;
 import ru.kryuch.krtg.searcher.service.employee.EmployeeResumeBuilderService;
 import ru.kryuch.krtg.searcher.type.DocumentFormat;
+import ru.kryuch.krtg.searcher.type.ResumeTemplate;
 import ru.kryuch.krtg.searcher.util.generator.GeneratedDocument;
 
 import java.nio.charset.StandardCharsets;
@@ -136,11 +137,14 @@ public class EmployeeController extends TBaseController<EmployeeService> {
 
     @GetMapping("/{employeeId}/export")
     public ResponseEntity<byte[]> exportResume(@PathVariable("employeeId") long employeeId,
-                                               @RequestParam(defaultValue = "pdf") String format) {
+                                               @RequestParam(defaultValue = "pdf") String format,
+                                               @RequestParam(defaultValue = "krrg") String template) {
         DocumentFormat documentFormat;
+        ResumeTemplate resumeTemplate;
         EmployeeResumeDto resumeDto;
         try {
             documentFormat = DocumentFormat.from(format);
+            resumeTemplate = ResumeTemplate.from(template);
             resumeDto = service.getResume(employeeId);
         } catch (NoSuchElementException e) {
             return ResponseEntity.notFound().build();
@@ -148,7 +152,7 @@ public class EmployeeController extends TBaseController<EmployeeService> {
             return ResponseEntity.badRequest().build();
         }
 
-        ResumeDocument resume = ResumeDocument.from(resumeDto);
+        ResumeDocument resume = ResumeDocument.from(resumeDto, resumeTemplate);
         GeneratedDocument document = documentGeneratorService.generateDocument(resume, documentFormat);
         ContentDisposition disposition = ContentDisposition.attachment()
                 .filename("Резюме %s.%s".formatted(resume.view().fullName(), document.extension()), StandardCharsets.UTF_8)

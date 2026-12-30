@@ -21,7 +21,7 @@ public record ResumeView(
         String meta,
         List<EducationView> education,
         List<ProfileView> profiles
-) {
+) implements ResumeViewModel {
 
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("dd.MM.yyyy");
     private static final DateTimeFormatter MONTH_YEAR_FORMAT = DateTimeFormatter.ofPattern("MM.yyyy");
